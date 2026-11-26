@@ -357,6 +357,8 @@ footer a:hover, footer button:hover { color: #fff; }
 .menu-grupo > button { display: inline-flex; align-items: center; gap: 4px; }
 .submenu { position: absolute; top: calc(100% + 10px); left: -14px; min-width: 240px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 8px; display: none; flex-direction: column; z-index: 60; }
 .menu-grupo.aberto .submenu { display: flex; }
+/* "ponte" invisível sobre o vão de 10px entre o item e a lista: sem ela, o mouse saía do grupo no caminho e a lista fechava */
+.submenu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
 .links .submenu a, .links .submenu button { padding: 10px 12px; border-radius: 10px; text-align: left; }
 .links .submenu a:hover, .links .submenu button:hover { background: var(--bg); }
 .links .submenu a.ativo::after { display: none; }
