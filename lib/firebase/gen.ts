@@ -32,6 +32,13 @@ export const BASE_SITE = !CAMINHO_SITE ? "" : CAMINHO_SITE.includes("/") ? CAMIN
 /** Nome do tenant (sem a raiz) */
 export const TENANT_PATH = BASE_SITE ? BASE_SITE.split("/").slice(1).join("/") : undefined;
 
+// BANCO DAS DENÚNCIAS (dono, 26/11/2026): TODA denúncia — do formulário do site, do WhatsApp ou gerada na Central — grava no banco
+// do DD360 (o operacional do Disque Denúncia; a Central em /central lê de lá); no banco do site (BASE_SITE) fica só o conteúdo do
+// portal. NEXT_PUBLIC_DENUNCIA_PATH (caminho completo, ex.: dados/DD360) ou, sem ela, o do chat (NEXT_PUBLIC_CHAT_PATH, que já é o
+// do DD360); sem nenhum dos dois, o próprio site. Naturezas também vêm de lá (a tabela é do DD360).
+const CAMINHO_DENUNCIA = String(process.env.NEXT_PUBLIC_DENUNCIA_PATH || process.env.NEXT_PUBLIC_CHAT_PATH || "").trim().replace(/^\/+|\/+$/g, "");
+export const BASE_DENUNCIA = !CAMINHO_DENUNCIA ? BASE_SITE : CAMINHO_DENUNCIA.includes("/") ? CAMINHO_DENUNCIA : `dados/${CAMINHO_DENUNCIA}`;
+
 // Datas SEMPRE em milissegundos (regra do dono, 06/11/2026): Date e
 // Timestamp antigo viram número ao gravar e ao ler (o servidor também só
 // pode repassar dado simples aos componentes do navegador).
@@ -53,6 +60,22 @@ function tenantColRef(colecao: string) {
   }
   return collection(db, `${BASE_SITE}/${colecao}`);
 }
+
+function ddColRef(colecao: string) {
+  if (!BASE_DENUNCIA) throw new Error("NEXT_PUBLIC_DENUNCIA_PATH (ou NEXT_PUBLIC_CHAT_PATH) não configurado.");
+  return collection(db, `${BASE_DENUNCIA}/${colecao}`);
+}
+/** Banco do DD360 (denúncias, anexos, naturezas) — ver BASE_DENUNCIA. */
+export const noDD = {
+  criarComId: async (colecao: string, id: string, data: any) => { await setDoc(doc(ddColRef(colecao), id), simples(data)); },
+  atualizar: async (colecao: string, id: string, data: any) => { await updateDoc(doc(ddColRef(colecao), id), simples(data)); },
+  getDocOnce: async (colecao: string, id: string) => { const s = await getDoc(doc(ddColRef(colecao), id)); return s.exists() ? simples({ id: s.id, ...s.data() }) : null; },
+  getDocOn: (colecao: string, id: string, cb: (d: any | null) => void): Unsubscribe =>
+    onSnapshot(doc(ddColRef(colecao), id), (s) => cb(s.exists() ? simples({ id: s.id, ...s.data() }) : null)),
+  getAllOnce: async (colecao: string) => (await getDocs(ddColRef(colecao))).docs.map((d) => simples({ id: d.id, ...d.data() })),
+  getAll: (colecao: string, cb: (docs: any[]) => void): Unsubscribe =>
+    onSnapshot(ddColRef(colecao), (s) => cb(s.docs.map((d) => simples({ id: d.id, ...d.data() })))),
+};
 
 // Listener em tempo real de uma coleção inteira — mesmo formato do
 // `getAll` dos painéis.

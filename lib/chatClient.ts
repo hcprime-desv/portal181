@@ -5,21 +5,12 @@
 // hcpesquisa/src/features/atendimento/api.ts (referência completa desse
 // modelo) — aqui é a mesma lógica, portada de React Native pra web.
 import { criarDocComId, criarDoc, atualizarDoc, getFilterOn, getAllOnce, uploadFile as uploadFileGen } from "./firebase/gen";
+import { gerarProtocolo } from "./protocolo";
 import { ensureAnonAuth } from "./firebase/auth";
 import type { Atendimento, Attachment, Mensagem, UsuarioAtendimento } from "@/types/chat";
 
-// Mesmo formato de protocolo do resto do sistema
-// (aaaaMMdd.NNNNNN.HHmmssSSS), com "300000" marcando visualmente que o
-// chamado nasceu no site público (100000 = app mobile, no hcpesquisa) —
-// vira o próprio id do doc em `chats`.
-function gerarProtocoloChatSite(): string {
-  const now = new Date();
-  const pad2 = (n: number) => String(n).padStart(2, "0");
-  const pad3 = (n: number) => String(n).padStart(3, "0");
-  const dateStr = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
-  const timeStr = `${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}${pad3(now.getMilliseconds())}`;
-  return `${dateStr}.300000.${timeStr}`;
-}
+// Protocolo único da plataforma (AAAAMMDD.HHmmss-XXX, ver lib/protocolo.ts) — vira o próprio id do doc em `chats`.
+const gerarProtocoloChatSite = (): string => gerarProtocolo();
 
 function usuarioRicoVisitante(visitante: { id: string; nome: string }): UsuarioAtendimento {
   const now = Date.now();

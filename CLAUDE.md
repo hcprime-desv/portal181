@@ -99,3 +99,23 @@ Render: `NEXT_PUBLIC_PORTAL181_PATH=PORTAL181` + `NEXT_PUBLIC_FIREBASE_*` nas va
   O `next build` NÃO checa tipos (`typescript.ignoreBuildErrors`): pelo
   tsconfig.json, next/lucide-react resolvem `react` para o @types/react 18
   içado dos painéis e acusam erro falso (o p2pcorp tem o mesmo problema).
+
+## Central de denúncias em /central (dono, 26/11/2026)
+`portal181.com.br/central` = a **Central DD do painel DD360** publicada DENTRO do site (o cliente ainda não contratou o DD360,
+mas a plataforma dele já está configurada no tenant `DD360`: WhatsApp, chatbot, filas, naturezas, órgãos). Mesmas coleções e
+mesma gravação da denúncia; login = usuários do DD360 (sem perguntar a organização — `NEXT_PUBLIC_TENANT=dados/DD360` no build);
+menu só com a Central, SEM o botão Transferir e, ao gerar a denúncia, a central escolhe os ÓRGÃOS (cadastro `lotacao` do DD360,
+com e-mail — não mexer nos órgãos daqui) ou digita outro e-mail → `envios_denuncia` → o back-end cerbero360 (produto dd360,
+`envioEmail.ts`) monta o PDF com o logo dos Parâmetros e envia pelo SMTP dos Parâmetros do DD360 (no lugar da difusão).
+- Gerar/atualizar: `python scripts/central-portal181.py` na raiz do core360 (build do apps/dd360 com `NEXT_PUBLIC_MODO_PORTAL=1`
+  e basePath `/central` → `public/central`, com o `assets/` enxugado para o que o build usa) → commit → publicar o site.
+- `next.config.js`: rewrites `/central/*` → `index.html` da pasta e `/assets/*` → `/central/assets/*` (imagens do painel).
+- Menu do site: grupo **Restrito** (Admin = `/admin`, Central = `/central/`, link comum — é outra aplicação).
+
+## Denúncias = banco do DD360 (dono, 26/11/2026)
+TODA denúncia (formulário do site, WhatsApp, chat do site, Central) grava no banco do DD360 — `NEXT_PUBLIC_DENUNCIA_PATH`
+(ex.: `dados/DD360`; sem ela vale o `NEXT_PUBLIC_CHAT_PATH`) → `BASE_DENUNCIA` / `noDD` em `lib/firebase/gen.ts`. No banco do site
+(`NEXT_PUBLIC_SITE_PATH`) fica SÓ o conteúdo do portal. Naturezas também vêm do DD360. O formulário grava no formato da Central
+(`dados.natureza`, `local`, `relato`...) com `atendimento_pendente: true` e `chave_origem` (id do navegador): o back-end cerbero360
+(dd360 `formularioSite.ts`) abre o ATENDIMENTO na fila da Central (mesmo número, relato e anexos na conversa — como o chat do site)
+e troca a chave pelo código cifrado (`id_denunciante`). O `/acompanhar` lê e complementa a denúncia no DD360.

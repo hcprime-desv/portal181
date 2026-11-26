@@ -18,7 +18,7 @@
 // leitura falhar por qualquer motivo, cada função cai num fallback com
 // conteúdo ilustrativo, pra tela não ficar em branco durante o
 // desenvolvimento do esqueleto.
-import { getAllOnce, getAll, getDocOnce, getDocOn } from "@/lib/firebase/gen";
+import { getAllOnce, getAll, getDocOnce, getDocOn, noDD } from "@/lib/firebase/gen";
 import type { Unsubscribe } from "firebase/firestore";
 import type { Procurado, Desaparecido, Recompensa, Noticia, Pagina, Aviso, Configuracao } from "@/types/conteudo";
 import type { Baralho, CartaBaralho } from "@/types/baralho";
@@ -129,14 +129,14 @@ export function subscribeNoticias(callback: (dados: Noticia[]) => void): Unsubsc
 // site. Cai no array fixo de types/wizard.ts se a coleção ainda não tiver
 // sido populada ou a leitura falhar.
 export async function listarNaturezas(): Promise<string[]> {
-  const docs = await tentarFirestore(() => getAllOnce("natureza"), [] as any[]);
+  const docs = await tentarFirestore(() => noDD.getAllOnce("natureza"), [] as any[]); // tabela do DD360
   const nomes = docs.filter((d: any) => d.status === "Ativo").map((d: any) => d.nome as string).filter(Boolean);
   return nomes.length > 0 ? nomes : [...NATUREZAS];
 }
 
 export function subscribeNaturezas(callback: (dados: string[]) => void): Unsubscribe {
   try {
-    return getAll("natureza", (docs) => {
+    return noDD.getAll("natureza", (docs) => { // tabela do DD360
       const nomes = docs.filter((d: any) => d.status === "Ativo").map((d: any) => d.nome as string).filter(Boolean);
       callback(nomes.length > 0 ? nomes : [...NATUREZAS]);
     });

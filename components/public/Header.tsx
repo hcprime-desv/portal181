@@ -76,6 +76,9 @@ export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina
     ...fixo(c, "menuRecompensas", "/recompensas", "Recompensas"),
     ...fixo(c, "menuNoticias", "/noticias", "Notícias"),
     ...grupo("Institucional", institucional),
+    // RESTRITO (dono, 26/11/2026): o /admin do site e a CENTRAL DE DENÚNCIAS (portal181.com.br/central — a Central DD do DD360
+    // publicada dentro do site, com login próprio; ver scripts/central-portal181.py na raiz do core360)
+    { tipo: "grupo", nome: "Restrito", itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central/", rotulo: "Central" }] },
   ];
 }
 
@@ -117,7 +120,9 @@ export default function Header({ baralhosIniciais, paginasIniciais }: { baralhos
                 {g.itens.map((i, k) => (
                   <span key={i.href} style={{ display: "contents" }}>
                     {i.secao && i.secao !== g.itens[k - 1]?.secao && <span className="submenu-titulo">{i.secao}</span>}
-                    <Link href={i.href} className={classe(i.href)} onClick={fechar}>{i.rotulo}</Link>
+                    {/* a Central é outra aplicação publicada dentro do site: link comum (carrega a página inteira) */}
+                    {i.href.startsWith("/central") ? <a href={i.href} onClick={fechar}>{i.rotulo}</a>
+                      : <Link href={i.href} className={classe(i.href)} onClick={fechar}>{i.rotulo}</Link>}
                   </span>
                 ))}
               </div>

@@ -1,7 +1,9 @@
 "use client";
 
+import { lerProtocolo } from "@/lib/protocolo";
 import { useEffect, useRef, useState } from "react";
-import { getDocOnce, getDocOn, atualizarDoc } from "@/lib/firebase/gen";
+// denúncias ficam no banco do DD360 (lib/firebase/gen.ts → BASE_DENUNCIA)
+import { noDD } from "@/lib/firebase/gen";
 import { ensureAnonAuth } from "@/lib/firebase/auth";
 import { statusPublico } from "@/lib/statusDenuncia";
 import Captcha, { type CaptchaHandle } from "@/components/common/Captcha";
@@ -39,7 +41,7 @@ export default function AcompanharForm() {
 
   useEffect(() => {
     if (!protocoloConfirmado) return;
-    const unsub = getDocOn("denuncias", protocoloConfirmado, (doc: (DenunciaRegistro & { id: string }) | null) => {
+    const unsub = noDD.getDocOn("denuncias", protocoloConfirmado, (doc: (DenunciaRegistro & { id: string }) | null) => {
       if (!doc) {
         setResultado(null);
         setErro("Protocolo não encontrado");
@@ -65,7 +67,9 @@ export default function AcompanharForm() {
     setComplementoEnviado(false);
     try {
       await ensureAnonAuth();
-      const doc = (await getDocOnce("denuncias", protocolo.trim())) as (DenunciaRegistro & { id: string }) | null;
+      const lido = lerProtocolo(protocolo);
+      if (!lido) { setErro("Protocolo inválido — são 17 números (data, número e os 3 dígitos finais)."); setProtocoloConfirmado(null); return; }
+      const doc = (await noDD.getDocOnce("denuncias", lido)) as (DenunciaRegistro & { id: string }) | null;
       if (!doc) {
         setErro("Protocolo não encontrado");
         setProtocoloConfirmado(null);
@@ -86,9 +90,9 @@ export default function AcompanharForm() {
     if (!complemento.trim() || !resultado) return;
     try {
       await ensureAnonAuth();
-      const doc = (await getDocOnce("denuncias", resultado.protocolo)) as (DenunciaRegistro & { id: string }) | null;
+      const doc = (await noDD.getDocOnce("denuncias", resultado.protocolo)) as (DenunciaRegistro & { id: string }) | null;
       if (!doc) return;
-      await atualizarDoc("denuncias", resultado.protocolo, {
+      await noDD.atualizar("denuncias", resultado.protocolo, {
         complementos: [...(doc.complementos ?? []), { texto: complemento, data: Date.now() }],
         atualizadaEm: Date.now(),
       });
@@ -110,7 +114,7 @@ export default function AcompanharForm() {
             <input
               value={protocolo}
               onChange={(e) => setProtocolo(e.target.value)}
-              placeholder="20260424.500000.153045123"
+              placeholder="20261124.143205-483"
             />
           </div>
           <Captcha ref={captchaRef} onChange={setCaptchaValido} className="field" />
