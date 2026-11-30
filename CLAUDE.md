@@ -100,17 +100,24 @@ Render: `NEXT_PUBLIC_PORTAL181_PATH=PORTAL181` + `NEXT_PUBLIC_FIREBASE_*` nas va
   tsconfig.json, next/lucide-react resolvem `react` para o @types/react 18
   içado dos painéis e acusam erro falso (o p2pcorp tem o mesmo problema).
 
-## Central de denúncias em /central (dono, 26/11/2026)
-`portal181.com.br/central` = a **Central DD do painel DD360** publicada DENTRO do site (o cliente ainda não contratou o DD360,
-mas a plataforma dele já está configurada no tenant `DD360`: WhatsApp, chatbot, filas, naturezas, órgãos). Mesmas coleções e
-mesma gravação da denúncia; login = usuários do DD360 (sem perguntar a organização — `NEXT_PUBLIC_TENANT=dados/DD360` no build);
-menu só com a Central, SEM o botão Transferir e, ao gerar a denúncia, a central escolhe os ÓRGÃOS (cadastro `lotacao` do DD360,
-com e-mail — não mexer nos órgãos daqui) ou digita outro e-mail → `envios_denuncia` → o back-end cerbero360 (produto dd360,
-`envioEmail.ts`) monta o PDF com o logo dos Parâmetros e envia pelo SMTP dos Parâmetros do DD360 (no lugar da difusão).
-- Gerar/atualizar: `python scripts/central-portal181.py` na raiz do core360 (build do apps/dd360 com `NEXT_PUBLIC_MODO_PORTAL=1`
-  e basePath `/central` → `public/central`, com o `assets/` enxugado para o que o build usa) → commit → publicar o site.
-- `next.config.js`: rewrites `/central/*` → `index.html` da pasta e `/assets/*` → `/central/assets/*` (imagens do painel).
-- Menu do site: grupo **Restrito** (Admin = `/admin`, Central = `/central/`, link comum — é outra aplicação).
+## Central de denúncias em /central (dono, 30/11/2026 — substitui o painel embutido de 26/11)
+`portal181.com.br/central` = página DO SITE (topo e rodapé do Portal) no layout da central do PetGo360 (modelo 6), com
+"cara de site": login em cartão (usuários do DD360 — Firebase Auth + `usuarios` ativo, validade e permissão
+`menu.disquedenuncia.central` ou nível 99; `lib/central/sessao.ts`) e UM topo só (dono, 30/11/2026): o do site (mesmas classes — logo,
+menu, dia/noite, pesquisa = busca da fila, atendente + Sair; ☰ no celular) com **Denúncias · Indicadores · Relatórios**; o topo do site
+sai em /central (`ForaDaCentral` no layout)
+(`components/central/*`; estilos `estilo.ts` = os do PetGo em azul). Mesmas coleções da Central DD no banco do DD360
+(`lib/central/dados.ts`): fila = `chats` ativos + `denuncias` (mesmo id); ABRIR um atendimento da fila ASSUME (como no painel — sem
+botão Assumir); conversa ao vivo (`messages` + `srvComando` sendMsg, como o painel); "Registrar denúncia" (natureza do DD360 com os
+campos dela, local, relato da conversa, envolvidos, anexos → `denuncias` + `anexos`, protocolo ao cidadão, atendimento encerrado);
+"Enviar por e-mail" (órgãos de `lotacao` com e-mail + outro → `envios_denuncia` → PDF pelo back-end cerbero360, no lugar da difusão);
+Concluir; Arquivar (trote/repetida). SEM Transferir. DASHBOARD (dono, 30/11/2026 — no molde do Dashboard do DD360; `components/central/
+Dashboard.tsx`): período + CSV, KPIs em DEGRADÊ com o PULSO (`CartaoKpiDash` do kit — `components/admin/Graficos.tsx`), cartões por situação
+(14 dias), roscas/pizzas de prazo (72 h para encaminhar), tramitação e resolutividade, Top 10 naturezas e municípios, por dia, canal e
+hora. Indicadores (período, por dia, natureza, município, canal, situação) e Relatórios
+(filtros, Excel/CSV, imprimir). Chat flutuante e aviso em janela NÃO aparecem em /central (`ForaDaCentral`). Telas em
+`documentacao/imagens/30..33-central-*.png`. O build do painel em `public/central` e o `scripts/central-portal181.py` SAÍRAM (o modo
+Portal do DD360 — `apps/dd360/shared/modoPortal.ts` — ficou no painel, sem uso).
 
 ## Denúncias = banco do DD360 (dono, 26/11/2026)
 TODA denúncia (formulário do site, WhatsApp, chat do site, Central) grava no banco do DD360 — `NEXT_PUBLIC_DENUNCIA_PATH`

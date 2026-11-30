@@ -30,7 +30,7 @@ export function LogoMarca({ branco = false }: { branco?: boolean }) {
 }
 
 // Logo do topo: a versão normal no tema claro e a de fundo escuro no escuro.
-function LogoTopo() {
+export function LogoTopo() {
   return (
     <>
       <span className="logo-tema-claro"><LogoMarca /></span>
@@ -76,9 +76,9 @@ export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina
     ...fixo(c, "menuRecompensas", "/recompensas", "Recompensas"),
     ...fixo(c, "menuNoticias", "/noticias", "Notícias"),
     ...grupo("Institucional", institucional),
-    // RESTRITO (dono, 26/11/2026): o /admin do site e a CENTRAL DE DENÚNCIAS (portal181.com.br/central — a Central DD do DD360
-    // publicada dentro do site, com login próprio; ver scripts/central-portal181.py na raiz do core360)
-    { tipo: "grupo", nome: "Restrito", itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central/", rotulo: "Central" }] },
+    // RESTRITO (dono, 26/11/2026): o /admin do site e a CENTRAL DE DENÚNCIAS (portal181.com.br/central — página do site, login =
+    // usuários do DD360; components/central)
+    { tipo: "grupo", nome: "Restrito", itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central", rotulo: "Central" }] },
   ];
 }
 
@@ -120,9 +120,7 @@ export default function Header({ baralhosIniciais, paginasIniciais }: { baralhos
                 {g.itens.map((i, k) => (
                   <span key={i.href} style={{ display: "contents" }}>
                     {i.secao && i.secao !== g.itens[k - 1]?.secao && <span className="submenu-titulo">{i.secao}</span>}
-                    {/* a Central é outra aplicação publicada dentro do site: link comum (carrega a página inteira) */}
-                    {i.href.startsWith("/central") ? <a href={i.href} onClick={fechar}>{i.rotulo}</a>
-                      : <Link href={i.href} className={classe(i.href)} onClick={fechar}>{i.rotulo}</Link>}
+                    <Link href={i.href} className={classe(i.href)} onClick={fechar}>{i.rotulo}</Link>
                   </span>
                 ))}
               </div>

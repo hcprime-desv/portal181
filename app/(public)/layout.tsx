@@ -3,6 +3,7 @@ import Footer from "@/components/public/Footer";
 import ChatWidget from "@/components/chat/ChatWidget";
 import AvisosClient from "@/components/public/AvisosClient";
 import AudienciaTracker from "@/components/public/AudienciaTracker";
+import ForaDaCentral from "@/components/public/ForaDaCentral";
 import { AoVivoProvider } from "@/components/public/AoVivo";
 import { listarBaralhosAtivos, listarPaginasPublicadas, listarAvisosAtivos, listarConfiguracao } from "@/lib/data";
 
@@ -21,18 +22,21 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <AoVivoProvider inicial={configuracao}>
       <div className="topo-fixo">
-        <Header baralhosIniciais={baralhos} paginasIniciais={paginas} />
+        {/* na Central (/central) o topo é o da própria central — um menu só (components/central/CentralPortal) */}
+        <ForaDaCentral><Header baralhosIniciais={baralhos} paginasIniciais={paginas} /></ForaDaCentral>
       </div>
       <main id="conteudo">{children}</main>
       <Footer paginasIniciais={paginas} />
-      <AvisosClient avisosIniciais={avisos} />
+      <ForaDaCentral><AvisosClient avisosIniciais={avisos} /></ForaDaCentral>
       <AudienciaTracker />
-      <ChatWidget
-        nomeAtendente="Central de Atendimento"
-        rotuloBotao="Canal de Denúncias"
-        assuntoPadrao="Atendimento pelo site — Portal 181"
-        mensagemBoasVindas="Olá! Envie uma mensagem para falar com a Central de Atendimento."
-      />
+      <ForaDaCentral>
+        <ChatWidget
+          nomeAtendente="Central de Atendimento"
+          rotuloBotao="Canal de Denúncias"
+          assuntoPadrao="Atendimento pelo site — Portal 181"
+          mensagemBoasVindas="Olá! Envie uma mensagem para falar com a Central de Atendimento."
+        />
+      </ForaDaCentral>
     </AoVivoProvider>
   );
 }

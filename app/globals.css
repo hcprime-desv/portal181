@@ -1189,3 +1189,10 @@ html[data-tema="escuro"] .adm-fundo.aberto { background: rgba(2, 8, 30, .6); }
 .hcl-dia .hcl-voltar a{color:#1F5FBF}.hcl-dia .hcl-assina span{color:#5b6b85}
 @media (max-width:991px){.hcl-tema{top:14px;right:14px}.hcl-tela{flex-direction:column}.hcl-esq{min-height:auto;padding:28px 20px 8px}.hcl-marca img{height:46px}.hcl-tela h1{font-size:28px;margin-top:18px}
   .hcl-destaques,.hcl-relogio{display:none}.hcl-dir{padding:20px 16px 32px}.hcl-dir:before{display:none}.hcl-card{padding:24px 20px}}
+
+/* Central de denúncias (/central): atendente no topo único */
+button.busca { background: none; cursor: pointer; }
+.cdp-topo-quem { display: flex; align-items: center; gap: 10px; line-height: 1.2; font-size: 13px; }
+.cdp-topo-quem small { display: block; color: var(--muted); font-size: 12px; }
+.cdp-topo-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(37, 99, 235, .14); color: var(--blue); }
+html[data-tema="escuro"] .cdp-topo-quem b { color: #eaf2ff; }
