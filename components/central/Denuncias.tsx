@@ -19,9 +19,15 @@ const quando = (ms: any) => {
   const d = Math.round(h / 24); return d === 1 ? "ontem" : `${d} dias`;
 };
 const dataHora = (ms: any) => (Number(ms) ? new Date(Number(ms)).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+/** Campos da natureza para mostrar (sem os controles internos do DD360 — difusão imediata, sigilo, tags) */
+const INTERNOS = new Set(["natureza", "tags", "difusaoImediata", "bloquearSigilosa", "procuradoId", "desaparecidoId"]);
+const ROTULOS: Record<string, string> = { classificacao: "Classificação", quantidade: "Quantidade" };
+export const camposDaNatureza = (dados: any): [string, string][] => Object.entries(dados ?? {})
+  .filter(([k, v]) => !INTERNOS.has(k) && typeof v !== "boolean" && typeof v !== "object" && String(v ?? "").trim())
+  .map(([k, v]) => [ROTULOS[k] ?? k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), String(v)]);
 const esc = (s: any) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
-export default function Denuncias({ sessao, modo, pedirBusca = 0 }: { sessao: SessaoCentral; modo: "celular" | "medio" | "largo"; pedirBusca?: number }) {
+export default function Denuncias({ sessao, modo, pedirBusca = 0, abrirId = null }: { sessao: SessaoCentral; modo: "celular" | "medio" | "largo"; pedirBusca?: number; abrirId?: string | null }) {
   // a lupa do topo leva à busca da fila
   const buscaRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (pedirBusca) { buscaRef.current?.focus(); buscaRef.current?.select(); } }, [pedirBusca]);
@@ -65,6 +71,13 @@ export default function Denuncias({ sessao, modo, pedirBusca = 0 }: { sessao: Se
     setIdSel(c.id); setAba("atendimento"); setAviso(""); setVerDetalhe(true);
     try { await abrirAssumindo(c, sessao); } catch (e: any) { setAviso(`Não foi possível assumir: ${e?.message || e}`); }
   };
+  // LINK DIRETO /central?caso=<protocolo>: abre (e assume, se estiver na fila) assim que a lista carrega
+  const abriuDoLink = useRef(false);
+  useEffect(() => {
+    if (!abrirId || abriuDoLink.current || chats == null) return;
+    const c = casos.find((x) => x.id === abrirId);
+    if (c) { abriuDoLink.current = true; void abrir(c); }
+  }, [abrirId, casos, chats]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!caso?.chat) { setMsgs([]); return; } return ouvirMensagens(caso.id, setMsgs); }, [caso?.id, !!caso?.chat]); // eslint-disable-line
   useEffect(() => { if (!caso?.denuncia) { setEnviosDen([]); return; } return envios(caso.id, setEnviosDen); }, [caso?.id, !!caso?.denuncia]); // eslint-disable-line
   const idDen = caso?.denuncia?.id_denunciante ?? caso?.chat?.id_anonimo ?? null;
@@ -106,7 +119,7 @@ export default function Denuncias({ sessao, modo, pedirBusca = 0 }: { sessao: Se
     if (!caso?.denuncia) return;
     const d = caso.denuncia, l = d.local ?? {};
     const linhas: [string, any][] = [["Protocolo", caso.id], ["Recebida", dataHora(d.created_at)], ["Canal", canalDo(caso)], ["Natureza", d?.dados?.natureza],
-      ...Object.entries(d?.dados ?? {}).filter(([k]) => !["natureza", "tags"].includes(k)).map(([k, v]) => [k, v] as [string, any]),
+      ...camposDaNatureza(d?.dados),
       ["Local", [l.logradouro, l.numero, l.bairro, [l.municipio, l.uf].filter(Boolean).join("/")].filter(Boolean).join(", ")], ["Referência", l.pontoReferencia],
       ["Relato", d.relato], ["Envolvidos", (d.envolvidos ?? []).map((e: any) => typeof e === "string" ? e : Object.values(e ?? {}).filter(Boolean).join(" · ")).join("; ")]];
     const w = window.open("", "_blank"); if (!w) return;
@@ -231,7 +244,7 @@ export default function Denuncias({ sessao, modo, pedirBusca = 0 }: { sessao: Se
                 <div className="cdp-relato">
                   <div className="cdp-rot">RELATO</div>
                   <p>{caso.denuncia.relato}</p>
-                  <div className="cdp-sub">{Object.entries(caso.denuncia?.dados ?? {}).filter(([k, v]) => !["natureza", "tags"].includes(k) && String(v ?? "").trim() && typeof v !== "object").map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
+                  <div className="cdp-sub">{camposDaNatureza(caso.denuncia?.dados).map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
                 </div>
               ) : null}
               {caso.chat ? <Conversa chat={caso.chat} sessao={sessao} encerrado={String(caso.chat.status) === "finalizado"} />

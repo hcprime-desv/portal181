@@ -159,6 +159,165 @@ module.exports = {
      "larga": true
     }
    ]
+  },
+  {
+   "titulo": "Central de denúncias (/central) — acesso",
+   "blocos": [
+    {
+     "p": "Endereço: `/central` (menu **Restrito → Central**). É onde a equipe do Disque Denúncia **atende, registra e envia aos órgãos** as denúncias que chegam pelo **formulário do site, pelo WhatsApp e pelo chat do site** — tudo numa fila só, com o mesmo protocolo. Entram só os usuários da central (os mesmos do DD360), com permissão de Central."
+    },
+    {
+     "img": [
+      "imagens/manual-40-central-login.png",
+      "Login da Central de denúncias"
+     ],
+     "larga": true
+    },
+    {
+     "lista": [
+      "O topo é o do site, com **Denúncias · Dashboard · Indicadores · Relatórios**, o dia/noite, a lupa (busca na fila) e o seu nome com **Sair**.",
+      "A sessão vale por 12 horas; usuário desativado ou com o acesso vencido não entra.",
+      "Um caso pode ser aberto por link direto: `/central?caso=<protocolo>`."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Fila e denúncia aberta",
+   "blocos": [
+    {
+     "p": "À esquerda, a **fila em cartões** com as abas **Novas, Em análise, Encaminhadas, Concluídas e Arquivadas** e a busca por protocolo, bairro ou palavra. No centro, a denúncia aberta com as **etapas** (Recebida → Em análise → Encaminhada → Concluída) e as abas Atendimento, Local e Histórico. À direita, o **mapa**, os **envios por e-mail** e o **histórico do denunciante** (outras denúncias da mesma pessoa pelo código cifrado — ninguém sabe quem é)."
+    },
+    {
+     "img": [
+      "imagens/manual-41-central-denuncias.png",
+      "Fila, denúncia aberta e o local"
+     ],
+     "larga": true
+    },
+    {
+     "lista": [
+      "**Abriu, assumiu**: ao abrir um atendimento da fila, ele fica com você (não há botão Assumir) — ninguém atende a mesma denúncia duas vezes.",
+      "Os cartões vermelhos são os novos; os com número azul têm mensagens não lidas.",
+      "**Arquivar** (trote, repetida, sem informação, de outro órgão) pede o motivo e tira a denúncia da fila."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Conversa ao vivo e registro da denúncia",
+   "blocos": [
+    {
+     "p": "Na aba **Atendimento** fica a **conversa ao vivo** com o denunciante anônimo (WhatsApp ou chat do site): texto, foto, vídeo, documento, **áudio gravado na hora**, localização e respostas prontas. O que você escreve chega à pessoa na hora."
+    },
+    {
+     "img": [
+      "imagens/manual-43-central-atendimento.png",
+      "Conversa ao vivo com o denunciante"
+     ],
+     "larga": true
+    },
+    {
+     "passos": [
+      "Converse e peça o que falta (endereço, ponto de referência, fotos).",
+      "Clique em **＋ Registrar denúncia**: o relato já vem com o que a pessoa escreveu e os anexos da conversa entram na denúncia.",
+      "Escolha a **natureza** (com os campos dela), preencha o **local** e os **envolvidos**.",
+      "Clique em **Registrar e escolher os e-mails**: a denúncia é gravada com o número do atendimento, o denunciante recebe o protocolo e o atendimento é encerrado."
+     ]
+    },
+    {
+     "img": [
+      "imagens/manual-44-central-registrar-denuncia.png",
+      "Registrar a denúncia"
+     ],
+     "larga": true
+    }
+   ]
+  },
+  {
+   "titulo": "Enviar aos órgãos por e-mail",
+   "blocos": [
+    {
+     "p": "No lugar da difusão, a denúncia vai **por e-mail em PDF** (com o logo, a natureza, o local com o mapa, o relato, os envolvidos e as fotos — **sem nenhum dado de quem denunciou**). A janela abre sozinha depois do registro e também pelo botão **✉ Enviar por e-mail**."
+    },
+    {
+     "img": [
+      "imagens/manual-42-central-enviar-email.png",
+      "Escolher os órgãos e outro e-mail"
+     ],
+     "larga": true
+    },
+    {
+     "lista": [
+      "Os órgãos vêm do **cadastro de órgãos** do Disque Denúncia (só os que têm e-mail).",
+      "Dá para mandar também para **outro e-mail** (vários, separados por vírgula).",
+      "Cada envio aparece à direita, em **Enviada por e-mail**: para quem, quando, por quem e se deu **erro** (com o motivo).",
+      "O envio usa o e-mail configurado nos Parâmetros do Disque Denúncia."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Dashboard",
+   "blocos": [
+    {
+     "p": "Menu **Dashboard**: o retrato do período (padrão: o mês atual) com exportação em Excel (CSV)."
+    },
+    {
+     "img": [
+      "imagens/manual-45-central-dashboard.png",
+      "Dashboard da Central"
+     ],
+     "larga": true
+    },
+    {
+     "lista": [
+      "**Total de denúncias, No prazo, Finalizadas e Taxa de resolutividade** — cartões em degradê com a tendência dos últimos dias.",
+      "**Por situação** (novas, em análise, encaminhadas, concluídas, arquivadas), cada uma com os últimos 14 dias.",
+      "**Situação do prazo** (72 horas para encaminhar), **Tramitação atual** e **Resolutividade total**.",
+      "**Top 10 naturezas** e **Top 10 municípios**, **denúncias por dia**, **por canal** e **por hora do dia**."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Indicadores e Relatórios",
+   "blocos": [
+    {
+     "p": "**Indicadores** (7, 30 ou 90 dias): recebidas, encaminhadas por e-mail, arquivadas, tempo até atender, por dia, natureza, município, canal e situação."
+    },
+    {
+     "img": [
+      "imagens/manual-46-central-indicadores.png",
+      "Indicadores"
+     ],
+     "larga": true
+    },
+    {
+     "p": "**Relatórios**: filtre por período, natureza, município, canal, situação e palavra; exporte em **Excel (CSV)** ou **imprima/salve em PDF**."
+    },
+    {
+     "img": [
+      "imagens/manual-47-central-relatorios.png",
+      "Relatórios"
+     ],
+     "larga": true
+    }
+   ]
+  },
+  {
+   "titulo": "No celular",
+   "blocos": [
+    {
+     "p": "A Central funciona inteira no celular: o menu (☰) leva a Denúncias, Dashboard, Indicadores, Relatórios e Sair; a fila e a denúncia abrem em tela cheia."
+    },
+    {
+     "img": [
+      "imagens/manual-48-central-celular.png",
+      "Central no celular"
+     ]
+    }
+   ]
   }
  ]
 };

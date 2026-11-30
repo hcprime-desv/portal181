@@ -115,8 +115,10 @@ Concluir; Arquivar (trote/repetida). SEM Transferir. DASHBOARD (dono, 30/11/2026
 Dashboard.tsx`): período + CSV, KPIs em DEGRADÊ com o PULSO (`CartaoKpiDash` do kit — `components/admin/Graficos.tsx`), cartões por situação
 (14 dias), roscas/pizzas de prazo (72 h para encaminhar), tramitação e resolutividade, Top 10 naturezas e municípios, por dia, canal e
 hora. Indicadores (período, por dia, natureza, município, canal, situação) e Relatórios
-(filtros, Excel/CSV, imprimir). Chat flutuante e aviso em janela NÃO aparecem em /central (`ForaDaCentral`). Telas em
-`documentacao/imagens/30..33-central-*.png`. O build do painel em `public/central` e o `scripts/central-portal181.py` SAÍRAM (o modo
+(filtros, Excel/CSV, imprimir). Chat flutuante e aviso em janela NÃO aparecem em /central (`ForaDaCentral`). Link direto `/central?caso=<protocolo>`. Telas em
+`documentacao/imagens/40..48-central-*.png` (dados FICTÍCIOS: atendimento de teste criado e apagado para a captura); manual = capítulo
+da Central em `documentacao/manuais/manual-extra.js` (o `scripts/manual-do-site.js` junta no fim); apresentação `fonte/portal181.js`
+(seção Central de denúncias) e banner `banners.js portal181`. O build do painel em `public/central` e o `scripts/central-portal181.py` SAÍRAM (o modo
 Portal do DD360 — `apps/dd360/shared/modoPortal.ts` — ficou no painel, sem uso).
 
 ## Denúncias = banco do DD360 (dono, 26/11/2026)

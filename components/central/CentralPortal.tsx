@@ -30,7 +30,7 @@ export default function CentralPortal() {
 
   useEffect(() => {
     setSessao(lerSessaoCentral());
-    try { const a = new URLSearchParams(location.search).get("aba"); if (a === "dashboard" || a === "indicadores" || a === "relatorios") setAba(a); } catch { /* */ }
+    try { const q = new URLSearchParams(location.search); setCasoDoLink(q.get("caso")); const a = q.get("aba"); if (a === "dashboard" || a === "indicadores" || a === "relatorios") setAba(a); } catch { /* */ }
   }, []);
   // tema do site (data-tema="escuro")
   useEffect(() => {
@@ -44,6 +44,7 @@ export default function CentralPortal() {
   }, [sessao]);
   const [menuAberto, setMenuAberto] = useState(false);
   const [pedirBusca, setPedirBusca] = useState(0);
+  const [casoDoLink, setCasoDoLink] = useState<string | null>(null);
   const buscar = () => { trocarAba("denuncias"); setPedirBusca((n) => n + 1); };
   const trocarAba = (a: Aba) => { setMenuAberto(false); setAba(a); try { history.replaceState(null, "", a === "denuncias" ? "/central" : `/central?aba=${a}`); } catch { /* */ } };
 
@@ -100,7 +101,7 @@ export default function CentralPortal() {
     <div style={{ padding: "12px clamp(8px, 2vw, 24px) 16px" }}>
       <div ref={raiz} className={`cdp cdp-m-${modo} ${escuro ? "cdp-escuro" : ""}`}>
         <style>{CSS_CENTRAL}</style>
-        {aba === "denuncias" ? <Denuncias sessao={sessao} modo={modo} pedirBusca={pedirBusca} /> : aba === "dashboard" ? <Dashboard /> : aba === "indicadores" ? <Indicadores /> : <Relatorios />}
+        {aba === "denuncias" ? <Denuncias sessao={sessao} modo={modo} pedirBusca={pedirBusca} abrirId={casoDoLink} /> : aba === "dashboard" ? <Dashboard /> : aba === "indicadores" ? <Indicadores /> : <Relatorios />}
       </div>
     </div>
   </>);
