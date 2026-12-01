@@ -128,3 +128,23 @@ TODA denúncia (formulário do site, WhatsApp, chat do site, Central) grava no b
 (`dados.natureza`, `local`, `relato`...) com `atendimento_pendente: true` e `chave_origem` (id do navegador): o back-end cerbero360
 (dd360 `formularioSite.ts`) abre o ATENDIMENTO na fila da Central (mesmo número, relato e anexos na conversa — como o chat do site)
 e troca a chave pelo código cifrado (`id_denunciante`). O `/acompanhar` lê e complementa a denúncia no DD360.
+
+## Modelos e fontes — white-label (dono, 01/12/2026)
+`/admin → Modelos e fontes` (`app/admin/modelos`, `components/admin/ModelosSite.tsx` — cópia do kit, ver o CLAUDE.md da raiz):
+cada órgão escolhe, sem build:
+1. o **LAYOUT DO SITE** (`lib/layoutsHome.ts`, campo `layoutHome`) — vale em TODAS as páginas públicas, menos /admin e /central
+   (dono: "não pode ser só a página inicial"). A MOLDURA (`components/public/Moldura.tsx`, usada pelo `app/(public)/layout.tsx`):
+   Clássico, Institucional, Impacto e Compacto = topo padrão (Header); Menu lateral, Tela dividida, Mosaico e Jornal = navegação
+   própria (barra lateral com os grupos abertos, painel fixo com a chamada, topo em pílulas, cabeçalho de jornal). A PÁGINA
+   INICIAL de cada um: Clássico = `app/(public)/page.tsx`; Institucional/Impacto/Compacto = `components/home/LayoutsHome.tsx`;
+   os 4 de moldura = `components/home/LayoutsTela.tsx`. Estilos `app/modelos.css` (ml-* moldura, hm-* página inicial). Imagens
+   `public/modelos/layouts/<id>.jpg` (capturas em `documentacao/modelos-site/`);
+2. o **VISUAL** (modelos do Builder360, `lib/modelosSite.ts` + `public/modelos/visuais`);
+3. as **FONTES**.
+Prévia: `/?layout=&visual=&fonte=` — fica guardada NA ABA (sessionStorage) enquanto se navega, com o aviso "Sair da prévia"
+(`?previa=sair`). A página inicial é dinâmica (lê `searchParams`). Não editar `lib/modelosSite.ts`,
+`components/admin/ModelosSite.tsx` nem `public/modelos/visuais` aqui: `python scripts/copiar-modelos-site.py portal181` regrava.
+Modelos CARREGADOS sem build: o catálogo juntado (padrão + geral da P2P Corp + os deste site, coleção `modelos_site`) vem de
+`lib/modelosExtras.ts` (servidor) e da rota `app/api/modelos` (para o /admin, o @font-face e os arquivos das fontes); "Carregar
+visual ou fonte" no /admin (`components/admin/FormModeloSite.tsx`). O `app/layout.tsx` aplica visual/fontes pelo
+`scriptPreviaSite(...)` (escreve os <link>/<style> no <head>). Esses arquivos também são cópias do kit (copiar-modelos-site.py).

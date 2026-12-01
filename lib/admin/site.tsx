@@ -3,7 +3,7 @@
 // (scripts/copiar-admin-site.py). As permissões são as MESMAS do antigo painel (menu.portal181.*): os grupos já gravados valem.
 // Telas próprias do Portal 181 que continuam: Relatórios, Configuração do site, Carga de dados de teste e a audiência no Painel.
 import {
-  BarChart3, BookOpen, CheckCircle2, Database, FileText, Gauge, Layers, Megaphone, ScanSearch, Settings, Spade, Trophy, UserCog, UserSearch, Users,
+  BarChart3, BookOpen, Palette, CheckCircle2, Database, FileText, Gauge, Layers, Megaphone, ScanSearch, Settings, Spade, Trophy, UserCog, UserSearch, Users,
 } from "lucide-react";
 import { cadastrosNucleo } from "./nucleo";
 import { CADASTROS, PERFIS, PERMISSOES, ROTULOS_PERMISSAO } from "./portal181";
@@ -48,6 +48,7 @@ export const SITE_ADMIN: SiteAdmin = {
     ] },
     { grupo: "Configurações", itens: [
       { href: "/admin/configuracao", rotulo: "Configuração do site", permissao: PERMISSOES.configuracao, icone: <Settings size={18} /> },
+      { href: "/admin/modelos", rotulo: "Modelos e fontes", permissao: PERMISSOES.configuracao, icone: <Palette size={18} /> },
       { href: "/admin/usuarios", rotulo: "Usuários", permissao: PERMISSOES.usuarios, icone: <Users size={18} /> },
       { href: "/admin/grupos", rotulo: "Grupos de permissões", permissao: PERMISSOES.grupos, icone: <UserCog size={18} /> },
       { href: "/admin/carga", rotulo: "Carga de dados de teste", permissao: PERMISSOES.carga, icone: <Database size={18} /> },
@@ -57,3 +58,6 @@ export const SITE_ADMIN: SiteAdmin = {
   cadastros: [...(CADASTROS.filter((c) => c.id !== "usuarios" && c.id !== "grupos") as unknown as Cadastro[]), ...cadastrosNucleo(ROTULOS_PERMISSAO, PERFIS)],
   PainelExtra: PainelAudiencia,
 };
+
+// permissão da aba Modelos e fontes (kit — components/admin/ModelosSite.tsx)
+export const PERMISSAO_MODELOS = PERMISSOES.configuracao;

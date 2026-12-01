@@ -123,6 +123,10 @@ export interface Configuracao {
   corDestaque?: string;
   endereco?: string;
   tema?: TemaSite;
+  /** Modelo visual do site (lib/modelos.ts) — troca sem build. */
+  layoutHome?: string;   // /admin → Modelos e fontes (lib/layoutsHome.ts)
+  visualSite?: string;   // lib/modelosSite.ts (modelos do Builder360)
+  fonteSite?: string;    // "" = as do visual
   temaBotao?: boolean;
   /** cor das letras no modo escuro (hex); padrão azul-claro #bcd8ff */
   corTextoEscuro?: string;

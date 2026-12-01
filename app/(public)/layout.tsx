@@ -1,5 +1,4 @@
-import Header from "@/components/public/Header";
-import Footer from "@/components/public/Footer";
+import Moldura from "@/components/public/Moldura";
 import ChatWidget from "@/components/chat/ChatWidget";
 import AvisosClient from "@/components/public/AvisosClient";
 import AudienciaTracker from "@/components/public/AudienciaTracker";
@@ -21,12 +20,8 @@ export default async function PublicLayout({ children }: { children: React.React
   ]);
   return (
     <AoVivoProvider inicial={configuracao}>
-      <div className="topo-fixo">
-        {/* na Central (/central) o topo é o da própria central — um menu só (components/central/CentralPortal) */}
-        <ForaDaCentral><Header baralhosIniciais={baralhos} paginasIniciais={paginas} /></ForaDaCentral>
-      </div>
-      <main id="conteudo">{children}</main>
-      <Footer paginasIniciais={paginas} />
+      {/* moldura do LAYOUT escolhido no /admin → Modelos e fontes (topo padrão, menu lateral, tela dividida, mosaico ou jornal) */}
+      <Moldura baralhosIniciais={baralhos} paginasIniciais={paginas}>{children}</Moldura>
       <ForaDaCentral><AvisosClient avisosIniciais={avisos} /></ForaDaCentral>
       <AudienciaTracker />
       <ForaDaCentral>

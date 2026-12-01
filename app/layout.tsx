@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./modelos.css";
 import { Inter, Poppins } from "next/font/google";
 import { listarConfiguracao } from "@/lib/data";
 import { botaoTemaDe, scriptTema, temaDe } from "@/lib/tema";
+import { fonteDe, scriptPreviaSite, visualDe } from "@/lib/modelosSite";
+import { catalogoCompleto } from "@/lib/modelosExtras";
 
 // Mesmo padrão do site p2pcorp: títulos em Poppins, texto em Inter; tema
 // claro/escuro da Configuração do site (/admin) aplicado antes de pintar.
@@ -22,11 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const c = await listarConfiguracao();
+  const [c, cat] = await Promise.all([listarConfiguracao(), catalogoCompleto()]);
   const tema = temaDe(c.tema);
+  // VISUAL e FONTES do /admin → Modelos e fontes (lib/modelosSite.ts) — trocam sem build; ?visual= e ?fonte= na URL
+  // pré-visualizam (scriptPreviaSite, depois dos links). O LAYOUT da página inicial é escolhido em app/(public)/page.tsx.
+  // catálogo = padrão + geral da P2P Corp (admsite360) + deste site (/admin) — lib/modelosExtras.ts
+  const visual = visualDe(c.visualSite, cat.visuais);
+  const fonte = fonteDe(c.fonteSite, cat.fontes);
   return (
     <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} data-tema={tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: scriptTema(tema, botaoTemaDe(c.temaBotao)) }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTema(tema, botaoTemaDe(c.temaBotao)) }} />
+        {/* visual e fontes (salvos ou da prévia do /admin): o script ESCREVE os <link>/<style> — lib/modelosSite.ts */}
+        <script dangerouslySetInnerHTML={{ __html: scriptPreviaSite(cat.visuais, cat.fontes, visual.id, fonte?.id || "") }} />
+      </head>
       <body>{children}</body>
     </html>
   );

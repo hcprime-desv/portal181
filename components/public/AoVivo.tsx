@@ -16,7 +16,7 @@ export function AoVivoProvider({ inicial, children }: { inicial: Configuracao; c
   useEffect(() => subscribeConfiguracao(setC), []);
   return (
     <Ctx.Provider value={c}>
-      <div className="tema" style={coresDoTema(c)}>{children}</div>
+      <div className="tema site-modelo" style={coresDoTema(c)}>{children}</div>
     </Ctx.Provider>
   );
 }
