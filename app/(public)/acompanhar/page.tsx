@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Acompanhar Denúncia" };
 
 export default function AcompanharPage() {
   return (
-    <Pagina chamada="Protocolo" titulo="Acompanhar Denúncia" resumo="Consulte o andamento utilizando o protocolo e o código de segurança.">
+    <Pagina secao="acompanhar" chamada="Protocolo" titulo="Acompanhar Denúncia" resumo="Consulte o andamento utilizando o protocolo e o código de segurança.">
       <AcompanharForm />
     </Pagina>
   );

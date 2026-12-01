@@ -8,7 +8,7 @@ import rehypeSanitize from "rehype-sanitize";
 import { subscribePaginaPorSlug } from "@/lib/data";
 import { markdownSanitizeSchema } from "@/lib/markdownSanitize";
 import type { Pagina } from "@/types/conteudo";
-import { CabecalhoPagina, CorpoPagina } from "./CabecalhoPagina";
+import { CabecalhoPagina, CorpoPagina, imagemSecao } from "./CabecalhoPagina";
 
 // Listener em tempo real (onSnapshot), mesmo depois do shell estático já
 // ter sido gerado em build (ver generateStaticParams em
@@ -34,7 +34,7 @@ export default function PaginaConteudo({ slug }: { slug: string }) {
 
   return (
     <>
-      <CabecalhoPagina titulo={pagina.titulo} />
+      <CabecalhoPagina titulo={pagina.titulo} imagemUrl={imagemSecao("paginas")} />
       <CorpoPagina estreito>
       {pagina.imagemUrl && (
         // eslint-disable-next-line @next/next/no-img-element

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { buscarConteudo } from "@/lib/busca";
 import BuscaResultados from "@/components/public/BuscaResultados";
-import { CabecalhoPagina, CorpoPagina } from "@/components/public/CabecalhoPagina";
+import { CabecalhoPagina, imagemSecao, CorpoPagina } from "@/components/public/CabecalhoPagina";
 
 export const metadata: Metadata = { title: "Busca" };
 
@@ -14,7 +14,7 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
   const resultados = await buscarConteudo(query);
   return (
     <>
-      <CabecalhoPagina chamada="Busca" titulo="Buscar no site" resumo="Notícias, procurados, desaparecidos, recompensas e páginas.">
+      <CabecalhoPagina imagemUrl={imagemSecao("busca")} chamada="Busca" titulo="Buscar no site" resumo="Notícias, procurados, desaparecidos, recompensas e páginas.">
         <form action="/busca" method="get" role="search" className="busca-form">
           <input type="search" name="q" defaultValue={query} placeholder="O que você procura?" aria-label="Buscar no site" />
           <button type="submit" className="btn btn-primary"><Search size={18} /> Buscar</button>

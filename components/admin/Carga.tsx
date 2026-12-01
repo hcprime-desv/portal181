@@ -19,22 +19,45 @@ const diasAtras = (n: number) => {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 };
 
+// Imagens da carga = GERADAS POR IA (pessoas que não existem e cenas genéricas), com a marca d'água "Criado por IA",
+// em public/images/carga (scripts/marca-dagua-ia.py). Endereço COMPLETO (origem do site), para abrir também fora daqui.
+const img = (nome: string) => `${typeof window !== "undefined" ? window.location.origin : ""}/images/carga/${nome}.jpg`;
+
 async function executarCarga(log: (m: string) => void) {
   const criar = (colecao: string, dados: Record<string, any>) => salvarNovo(colecao, { ...dados, _cargaTeste: true });
   const lote = async (colecao: string, rotulo: string, itens: Record<string, any>[]) => {
-    for (const i of itens) await criar(colecao, i);
+    const ids: string[] = [];
+    for (const i of itens) ids.push(String(await criar(colecao, i)));
     log(`✅ ${itens.length} ${rotulo}`);
+    return ids;
   };
   await lote("noticias", "notícias", [
-    { titulo: "Operação resulta em prisões após denúncias ao 181 (teste)", resumo: "Ação conjunta prendeu 3 suspeitos.", data: diasAtras(2), ativo: true },
-    { titulo: "Veículo roubado é recuperado com ajuda da população (teste)", resumo: "Denúncia anônima levou à recuperação.", data: diasAtras(5), ativo: true },
+    { titulo: "Operação resulta em prisões após denúncias ao 181 (teste)", resumo: "Ação conjunta prendeu 3 suspeitos a partir de informações enviadas pela população.", data: diasAtras(2), imagemUrl: img("noticia-1"), ativo: true },
+    { titulo: "Veículo roubado é recuperado com ajuda da população (teste)", resumo: "Denúncia anônima levou à recuperação do carro em menos de 24 horas.", data: diasAtras(5), imagemUrl: img("noticia-2"), ativo: true },
+    { titulo: "Denúncias levam à apreensão de entorpecentes (teste)", resumo: "Informações recebidas pelo 181 ajudaram a localizar o material.", data: diasAtras(8), imagemUrl: img("noticia-3"), ativo: true },
+    { titulo: "Central do 181 amplia o atendimento pelo WhatsApp (teste)", resumo: "Denúncias também podem ser feitas pelo WhatsApp e pelo chat do site, com o mesmo sigilo.", data: diasAtras(12), imagemUrl: img("noticia-4"), ativo: true },
+    { titulo: "Comunidade participa de encontro sobre segurança (teste)", resumo: "Moradores conheceram os canais de denúncia anônima.", data: diasAtras(16), imagemUrl: img("noticia-5"), ativo: true },
+    { titulo: "Campanha reforça o combate à violência contra a mulher (teste)", resumo: "Denuncie: o anonimato é garantido.", data: diasAtras(20), imagemUrl: img("noticia-6"), ativo: true },
   ]);
-  await lote("procurados", "procurados", [
-    { nome: "Carlos Silva (teste)", motivo: "Homicídio", municipio: "Salvador", ativo: true },
-    { nome: "Marcos Oliveira (teste)", motivo: "Tráfico de drogas", municipio: "Feira de Santana", ativo: true },
+  const proc = await lote("procurados", "procurados", [
+    { nome: "Carlos Silva (teste)", apelido: "Carlão", idade: 35, motivo: "Homicídio", municipio: "Salvador", orgaoResponsavel: "Polícia Civil", recompensa: "Até R$ 50.000,00", fotoUrl: img("procurado-1"), ativo: true },
+    { nome: "Marcos Oliveira (teste)", apelido: "Barba", idade: 47, motivo: "Tráfico de drogas", municipio: "Feira de Santana", orgaoResponsavel: "Polícia Civil", fotoUrl: img("procurado-2"), ativo: true },
+    { nome: "João Pereira (teste)", idade: 28, motivo: "Roubo", municipio: "Vitória da Conquista", orgaoResponsavel: "Polícia Civil", fotoUrl: img("procurado-3"), ativo: true },
+    { nome: "Patrícia Santos (teste)", idade: 38, motivo: "Estelionato", municipio: "Camaçari", orgaoResponsavel: "Polícia Civil", fotoUrl: img("procurado-4"), ativo: true },
+    { nome: "Antônio Souza (teste)", apelido: "Careca", idade: 52, motivo: "Furto qualificado", municipio: "Itabuna", orgaoResponsavel: "Polícia Civil", recompensa: "Até R$ 20.000,00", fotoUrl: img("procurado-5"), ativo: true },
+    { nome: "Rafael Lima (teste)", idade: 24, motivo: "Latrocínio", municipio: "Lauro de Freitas", orgaoResponsavel: "Polícia Civil", recompensa: "Até R$ 30.000,00", fotoUrl: img("procurado-6"), ativo: true },
   ]);
-  await lote("desaparecidos", "desaparecidos", [{ nome: "Ana Clara Souza (teste)", idade: 16, municipio: "Salvador", dataDesaparecimento: diasAtras(10), ativo: true }]);
-  await lote("recompensas", "recompensas", [{ titulo: "Foragido por homicídio (teste)", descricao: "Informações que levem à captura.", valor: "Até R$ 50.000,00", ativo: true }]);
+  await lote("desaparecidos", "desaparecidos", [
+    { nome: "Ana Clara Souza (teste)", idade: 16, municipio: "Salvador", dataDesaparecimento: diasAtras(10), fotoUrl: img("desaparecido-1"), ativo: true },
+    { nome: "José Ribeiro (teste)", idade: 75, municipio: "Feira de Santana", dataDesaparecimento: diasAtras(25), fotoUrl: img("desaparecido-2"), ativo: true },
+    { nome: "Lucas Almeida (teste)", idade: 10, municipio: "Ilhéus", dataDesaparecimento: diasAtras(4), fotoUrl: img("desaparecido-3"), ativo: true },
+    { nome: "Juliana Costa (teste)", idade: 30, municipio: "Juazeiro", dataDesaparecimento: diasAtras(40), fotoUrl: img("desaparecido-4"), ativo: true },
+  ]);
+  await lote("recompensas", "recompensas", [
+    { titulo: "Foragido por homicídio (teste)", descricao: "Informações que levem à captura de Carlos Silva.", valor: "Até R$ 50.000,00", fotoUrl: img("procurado-1"), ativo: true },
+    { titulo: "Foragido por latrocínio (teste)", descricao: "Informações que levem à captura de Rafael Lima.", valor: "Até R$ 30.000,00", fotoUrl: img("procurado-6"), ativo: true },
+    { titulo: "Foragido por furto qualificado (teste)", descricao: "Informações que levem à captura de Antônio Souza.", valor: "Até R$ 20.000,00", fotoUrl: img("procurado-5"), ativo: true },
+  ]);
   await lote("resultados", "resultados", [{ titulo: "Apreensão de drogas no interior (teste)", descricao: "Ação resultou na apreensão de entorpecentes.", municipio: "Feira de Santana", data: diasAtras(3), ativo: true }]);
   await lote("paginas", "páginas", [
     { titulo: "Perguntas Frequentes (teste)", slug: "perguntas-frequentes-teste", conteudo: "Conteúdo de exemplo gerado pela carga de teste.", status: "Rascunho", local: "Rodapé" },
@@ -46,15 +69,17 @@ async function executarCarga(log: (m: string) => void) {
   const lilas = await criar("baralhos", { slug: "baralho-lilas-teste", nome: "Baralho Lilás (teste)", naipes: ["ouros", "espadas", "paus", "copas"], ativo: true, ordem: 2 });
   log("✅ 2 baralhos");
   await lote("baralhoCartas", "cartas", [
-    { baralhoId: crime, naipe: "espadas", valor: "A", nome: "Carlos Silva (teste)", descricao: "Homicídio" },
-    { baralhoId: crime, naipe: "ouros", valor: "K", nome: "Marcos Oliveira (teste)", descricao: "Tráfico de drogas" },
-    { baralhoId: crime, naipe: "paus", valor: "Q", nome: "João Pereira (teste)", descricao: "Roubo" },
-    { baralhoId: crime, naipe: "copas", valor: "J", nome: "Antônio Souza (teste)", descricao: "Furto qualificado" },
-    { baralhoId: lilas, naipe: "espadas", valor: "A", nome: "Suspeito de feminicídio (teste)", descricao: "Violência contra a mulher" },
-    { baralhoId: lilas, naipe: "ouros", valor: "K", nome: "Suspeito de agressão (teste)", descricao: "Violência doméstica" },
+    { baralhoId: crime, naipe: "espadas", valor: "A", procuradoId: proc[0], nome: "Carlos Silva (teste)", descricao: "Homicídio", fotoUrl: img("procurado-1") },
+    { baralhoId: crime, naipe: "ouros", valor: "K", procuradoId: proc[1], nome: "Marcos Oliveira (teste)", descricao: "Tráfico de drogas", fotoUrl: img("procurado-2") },
+    { baralhoId: crime, naipe: "paus", valor: "Q", procuradoId: proc[2], nome: "João Pereira (teste)", descricao: "Roubo", fotoUrl: img("procurado-3") },
+    { baralhoId: crime, naipe: "copas", valor: "J", procuradoId: proc[3], nome: "Patrícia Santos (teste)", descricao: "Estelionato", fotoUrl: img("procurado-4") },
+    { baralhoId: crime, naipe: "espadas", valor: "10", procuradoId: proc[4], nome: "Antônio Souza (teste)", descricao: "Furto qualificado", fotoUrl: img("procurado-5") },
+    { baralhoId: crime, naipe: "ouros", valor: "9", procuradoId: proc[5], nome: "Rafael Lima (teste)", descricao: "Latrocínio", fotoUrl: img("procurado-6") },
+    { baralhoId: lilas, naipe: "espadas", valor: "A", nome: "Suspeito de feminicídio (teste)", descricao: "Violência contra a mulher", fotoUrl: img("procurado-7") },
+    { baralhoId: lilas, naipe: "ouros", valor: "K", nome: "Suspeito de agressão (teste)", descricao: "Violência doméstica", fotoUrl: img("procurado-8") },
   ]);
   await lote("avisos", "avisos (1 pop-up e 1 banner)", [
-    { titulo: "Alerta: criança desaparecida (teste)", mensagem: "Ajude a localizar. Qualquer informação, **denuncie agora** pelo canal anônimo.", urgente: true, ativo: true, ordem: 1 },
+    { titulo: "Alerta: criança desaparecida (teste)", mensagem: "Ajude a localizar **Lucas Almeida**, 10 anos, visto pela última vez em Ilhéus. Qualquer informação, **denuncie agora** pelo canal anônimo.", imagemUrl: img("desaparecido-3"), urgente: true, ativo: true, ordem: 1 },
     { titulo: "Nova recompensa disponível (teste)", mensagem: "Confira os casos com recompensa oficialmente divulgada.", linkUrl: "/recompensas", linkTexto: "Ver recompensas", urgente: false, ativo: true, ordem: 1 },
   ]);
 }
@@ -92,7 +117,7 @@ function Tela() {
   return (
     <div className="card" style={{ maxWidth: 820 }}>
       <h3>Dados de exemplo para conhecer o site</h3>
-      <p className="texto-mut">Cria notícias, procurados, desaparecidos, recompensas, resultados, páginas, dois baralhos com cartas e dois avisos, todos com “(teste)” no nome. Use só em ambiente de demonstração.</p>
+      <p className="texto-mut">Cria notícias, procurados, desaparecidos, recompensas, resultados, páginas, dois baralhos com cartas e dois avisos, todos com “(teste)” no nome e com imagens GERADAS POR IA (pessoas que não existem, com a marca “Criado por IA”). Use só em ambiente de demonstração.</p>
       <div className="botoes" style={{ marginTop: 14 }}>
         <button type="button" className="btn btn-primary" disabled={!!rodando} onClick={() => rodar("carga")}><Play size={16} /> {rodando === "carga" ? "Gravando..." : "Processar carga de teste"}</button>
         <button type="button" className="btn btn-outline" disabled={!!rodando} onClick={() => rodar("apagar")}><Trash2 size={16} /> {rodando === "apagar" ? "Apagando..." : "Apagar dados de teste"}</button>

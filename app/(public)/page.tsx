@@ -54,6 +54,7 @@ export default async function HomePage() {
             <div className="numero"><span className="numero-ic"><CheckCircle2 size={22} /></span><div><strong>Efetivo</strong><span>Sua informação pode salvar vidas.</span></div></div>
           </div>
         </div>
+        {configuracao.imagemFundoUrl && configuracao.imagemFundoCredito ? <small className="hero-credito">{configuracao.imagemFundoCredito}</small> : null}
       </section>
 
       <HomeDestaques noticiasIniciais={noticias.slice(0, 3)} baralhosIniciais={baralhos} />

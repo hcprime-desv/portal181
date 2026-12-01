@@ -9,7 +9,7 @@ export const revalidate = 300;
 export default async function NoticiasPage() {
   const noticias = await listarNoticias();
   return (
-    <Pagina chamada="Novidades" titulo="Notícias e Resultados" resumo="Resultados obtidos a partir de denúncias e ações das forças de segurança.">
+    <Pagina secao="noticias" chamada="Novidades" titulo="Notícias e Resultados" resumo="Resultados obtidos a partir de denúncias e ações das forças de segurança.">
       <NoticiasLista dadosIniciais={noticias} />
     </Pagina>
   );

@@ -39,7 +39,7 @@ export default function BaralhoConteudo({ slug }: { slug: string }) {
   }
 
   return (
-    <Pagina chamada="Baralho" titulo={baralho.nome} resumo="Ajude a localizar. Sua informação pode fazer a diferença.">
+    <Pagina secao="baralho" chamada="Baralho" titulo={baralho.nome} resumo="Ajude a localizar. Sua informação pode fazer a diferença.">
       <BaralhoView baralho={baralho} cartas={cartas} />
     </Pagina>
   );

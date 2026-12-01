@@ -9,7 +9,7 @@ export const revalidate = 300;
 export default async function RecompensasPage() {
   const recompensas = await listarRecompensas();
   return (
-    <Pagina chamada="Informação que vale" titulo="Recompensas" resumo="Casos com recompensas oficialmente divulgadas.">
+    <Pagina secao="recompensas" chamada="Informação que vale" titulo="Recompensas" resumo="Casos com recompensas oficialmente divulgadas.">
       <RecompensasLista dadosIniciais={recompensas} />
     </Pagina>
   );

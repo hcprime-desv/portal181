@@ -1196,3 +1196,6 @@ button.busca { background: none; cursor: pointer; }
 .cdp-topo-quem small { display: block; color: var(--muted); font-size: 12px; }
 .cdp-topo-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(37, 99, 235, .14); color: var(--blue); }
 html[data-tema="escuro"] .cdp-topo-quem b { color: #eaf2ff; }
+
+/* Crédito da foto de fundo do topo (licença livre exige o autor) */
+.hero-credito { position: absolute; right: 14px; bottom: 8px; z-index: 2; font-size: 11px; color: rgba(255,255,255,.72); text-shadow: 0 1px 2px rgba(0,0,0,.7); max-width: 70%; text-align: right; }

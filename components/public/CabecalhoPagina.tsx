@@ -23,13 +23,19 @@ export function CorpoPagina({ estreito = false, children }: { estreito?: boolean
   );
 }
 
+// Imagem de fundo do cabeçalho de cada seção (public/images/secoes — geradas por IA, com a marca "Criado por IA",
+// genéricas e sem rostos: servem para qualquer estado). scripts/marca-dagua-ia.py --secoes.
+export const SECOES = ["procurados", "desaparecidos", "baralho", "recompensas", "noticias", "denuncie", "acompanhar", "sobre", "busca", "paginas"] as const;
+export type Secao = (typeof SECOES)[number];
+export const imagemSecao = (secao?: Secao | null) => (secao ? `/images/secoes/${secao}.jpg` : null);
+
 // Atalho: cabeçalho + corpo.
-export default function Pagina({ titulo, resumo, chamada, estreito, children }: {
-  titulo: string; resumo?: string; chamada?: string; estreito?: boolean; children: React.ReactNode;
+export default function Pagina({ titulo, resumo, chamada, estreito, secao, children }: {
+  titulo: string; resumo?: string; chamada?: string; estreito?: boolean; secao?: Secao; children: React.ReactNode;
 }) {
   return (
     <>
-      <CabecalhoPagina titulo={titulo} resumo={resumo} chamada={chamada} />
+      <CabecalhoPagina titulo={titulo} resumo={resumo} chamada={chamada} imagemUrl={imagemSecao(secao)} />
       <CorpoPagina estreito={estreito}>{children}</CorpoPagina>
     </>
   );

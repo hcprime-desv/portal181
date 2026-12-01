@@ -10,7 +10,7 @@ export const revalidate = 300;
 export default async function ProcuradosPage() {
   const procurados = await listarProcurados();
   return (
-    <Pagina chamada="Ajude a localizar" titulo="Procurados pela Justiça" resumo="Sua informação pode fazer a diferença. Você não precisa se identificar.">
+    <Pagina secao="procurados" chamada="Ajude a localizar" titulo="Procurados pela Justiça" resumo="Sua informação pode fazer a diferença. Você não precisa se identificar.">
       <ProcuradosLista dadosIniciais={procurados} />
     </Pagina>
   );

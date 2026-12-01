@@ -118,6 +118,8 @@ export interface Configuracao {
   logoUrl?: string;
   textoRodape?: string;
   imagemFundoUrl?: string;
+  /** Autor/licença da foto de fundo (fotos de licença livre exigem o crédito). */
+  imagemFundoCredito?: string;
   corDestaque?: string;
   endereco?: string;
   tema?: TemaSite;

@@ -14,7 +14,7 @@ const ITENS = [
 
 export default function SobrePage() {
   return (
-    <Pagina chamada="Disque Denúncia" titulo="Como funciona o 181" resumo="O 181 é um canal de comunicação entre o cidadão e a segurança pública.">
+    <Pagina secao="sobre" chamada="Disque Denúncia" titulo="Como funciona o 181" resumo="O 181 é um canal de comunicação entre o cidadão e a segurança pública.">
       <div className="grade-numeros">
         {ITENS.map(({ icon: Icon, cor, titulo, texto }) => (
           <div className="card" key={titulo}>

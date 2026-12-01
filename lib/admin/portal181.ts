@@ -273,6 +273,7 @@ export const CAMPOS_CONFIGURACAO: Campo[] = [
   { nome: "textoRodape", rotulo: "Texto do rodapé", tipo: "textarea", largura: 3 },
   { nome: "logoUrl", rotulo: "Logo", tipo: "imagem", dica: "Sem logo, vale o do Portal 181." },
   { nome: "imagemFundoUrl", rotulo: "Imagem de fundo (topo da Home)", tipo: "imagem", largura: 2, dica: "Sem imagem, vale o banner padrão." },
+  { nome: "imagemFundoCredito", rotulo: "Crédito da imagem de fundo", tipo: "texto", largura: 2, dica: "Autor e licença da foto (ex.: Foto: Fulano, CC BY-SA 4.0). Aparece pequeno no canto do topo." },
   { nome: "corSecundaria", rotulo: "Cor principal (botões e links)", tipo: "cor", placeholder: "#075fd7" },
   { nome: "corDestaque", rotulo: "Cor de destaque", tipo: "cor", placeholder: "#07a958" },
   { nome: "corPrimaria", rotulo: "Cor escura (rodapé e menu do admin)", tipo: "cor", placeholder: "#0b1f45" },

@@ -9,7 +9,7 @@ export const revalidate = 300;
 export default async function DesaparecidosPage() {
   const desaparecidos = await listarDesaparecidos();
   return (
-    <Pagina chamada="Ajude a encontrar" titulo="Pessoas Desaparecidas" resumo="Compartilhe informações de forma segura. Cada detalhe pode ajudar uma família.">
+    <Pagina secao="desaparecidos" chamada="Ajude a encontrar" titulo="Pessoas Desaparecidas" resumo="Compartilhe informações de forma segura. Cada detalhe pode ajudar uma família.">
       <DesaparecidosLista dadosIniciais={desaparecidos} />
     </Pagina>
   );

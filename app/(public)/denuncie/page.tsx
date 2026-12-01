@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Fazer uma Denúncia" };
 
 export default function DenunciePage() {
   return (
-    <Pagina chamada="Denúncia anônima" titulo="Fazer uma Denúncia" resumo="Você não precisa se identificar. Sua informação é muito importante." estreito>
+    <Pagina secao="denuncie" chamada="Denúncia anônima" titulo="Fazer uma Denúncia" resumo="Você não precisa se identificar. Sua informação é muito importante." estreito>
       <DenunciaWizard />
     </Pagina>
   );
