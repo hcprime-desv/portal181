@@ -318,6 +318,83 @@ module.exports = {
      ]
     }
    ]
+  },
+  {
+   "titulo": "Layout, visual e fontes do site (white-label, sem programação)",
+   "blocos": [
+    {
+     "p": "Cada órgão deixa o site com a sua cara: no /admin → Configurações → **Modelos e fontes** escolhe o **layout** (como o site é organizado e onde fica o menu — vale em todas as páginas públicas), o **visual** (cores, cantos, cartões) e as **fontes**, sem nova versão do site. O padrão é o **Padrão Disque Denúncia** — nada muda até alguém escolher outro."
+    },
+    {
+     "tabela": {
+      "colunas": [
+       "Layout",
+       "Como fica"
+      ],
+      "linhas": [
+       [
+        "Clássico",
+        "O de hoje: banner com os botões, cartões de acesso, notícias e como funciona."
+       ],
+       [
+        "Institucional",
+        "Cara de governo: faixa do órgão, serviços em grade, texto sobre o programa e canais de atendimento."
+       ],
+       [
+        "Impacto",
+        "Banner de tela cheia, números grandes e procurados, desaparecidos e recompensas em destaque."
+       ],
+       [
+        "Compacto",
+        "Direto e pensado para o celular: botões grandes e atalhos em lista."
+       ],
+       [
+        "Menu lateral",
+        "Menu fixo à esquerda em todas as páginas, com cara de aplicativo."
+       ],
+       [
+        "Tela dividida",
+        "Metade da tela fixa com a chamada para denunciar; a outra metade rola."
+       ],
+       [
+        "Mosaico",
+        "Sem banner: blocos de tamanhos diferentes."
+       ],
+       [
+        "Jornal",
+        "Capa de portal de notícias: manchete, colunas e coluna lateral com denúncia e procurados."
+       ]
+      ]
+     }
+    },
+    {
+     "img": [
+      "../modelos-site/manual-institucional.jpg",
+      "Layout Institucional"
+     ],
+     "larga": true
+    },
+    {
+     "img": [
+      "../modelos-site/manual-jornal.jpg",
+      "Layout Jornal"
+     ],
+     "larga": true
+    },
+    {
+     "passos": [
+      "Abra **Modelos e fontes** no menu do /admin.",
+      "Clique no cartão do layout, do visual e da fonte — **👁 Ver no site** abre a prévia em outra aba com o conteúdo de verdade (nada é salvo; **Sair da prévia** volta ao que está no ar).",
+      "Confira em **Ver a combinação** e clique em **Salvar**: o site muda na hora."
+     ]
+    },
+    {
+     "lista": [
+      "**Visual**: o Padrão Disque Denúncia, o **Padrão Global** (o visual da P2P Corp) e os modelos por categoria; **Usar também as cores do modelo** traz as cores e o tema dele.",
+      "**Carregar visual ou fonte**: a equipe de design do órgão envia o CSS, a imagem do cartão e as fontes (Google Fonts ou arquivos). Fica só neste site — e vale também na instalação no próprio servidor do órgão. HTML e JavaScript não são aceitos."
+     ]
+    }
+   ]
   }
  ]
 };
