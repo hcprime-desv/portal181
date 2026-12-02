@@ -1300,3 +1300,14 @@ html[data-tema="escuro"] .dz-protocolo { border-color: var(--line); }
 .footer-marca img { width: auto; max-width: 200px; max-height: 96px; }
 @media (max-width: 1100px) { .brand img { max-width: 180px; max-height: 52px; } }
 @media (max-width: 640px) { .brand img { max-width: 150px; max-height: 46px; } }
+
+/* SELETOR DE IDIOMA (PT · EN · ES com as bandeiras — components/public/Idioma.tsx), na barra de acessibilidade; aparece também no celular */
+.idioma-seletor { display: inline-flex; gap: 3px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.08); }
+.idioma-seletor button { display: inline-flex; align-items: center; gap: 0; border: 0; cursor: pointer; color: #e8eefc; background: transparent;
+  font: inherit; padding: 3px 5px; border-radius: 6px; opacity: .7; }
+.idioma-seletor button:hover { background: rgba(255,255,255,.14); }
+.idioma-seletor button[aria-pressed="true"] { background: rgba(255,255,255,.9); opacity: 1; }
+.idioma-seletor button:hover { opacity: 1; }
+.idioma-seletor .bandeira { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); flex: none; }
+.idioma-seletor[aria-busy="true"] { opacity: .6; }
+html[data-contraste="alto"] .idioma-seletor button[aria-pressed="true"] { background: #ff0; color: #000; }

@@ -169,3 +169,18 @@ o mascote DDzinho é da marca deles — aqui o ASSISTENTE é configurável). Reg
 - LAYOUT "Denúncia guiada" (9º, `components/home/LayoutGuiada.tsx` + `BuscaCrime.tsx`, estilos gd-* em app/modelos.css): busca "O que você
   quer denunciar?", assistente, 3 passos, grupos, Outros crimes, Acompanhe (→ /acompanhar?protocolo=), baralhos/desaparecidos.
 Capturas em `documentacao/modelos-site/` (layout-guiada-*, denuncia-*).
+
+## IDIOMAS — português, inglês e espanhol (dono, 02/12/2026: "muito turista que não consegue entender")
+Parte PÚBLICA em PT · EN · ES (o `/admin` e a `/central` ficam em português). Seletor = só as BANDEIRAS (SVG, `Bandeira` em
+`components/public/Idioma.tsx`; o emoji de bandeira não aparece no Windows) na barra de acessibilidade, também no celular. Idioma no
+cookie `idioma-site` (o servidor já desenha no idioma — `lib/i18nServidor.ts`: `idiomaAtual()`, `tradutor()`); 1ª visita = idioma do
+navegador (Accept-Language). Dicionário único `lib/i18n.ts` (`traduzir`, chaves tipadas); no navegador `useIdioma()`. Texto novo na
+parte pública = chave no dicionário nas 3 línguas, nunca português solto. Números de emergência no texto como `{190}` →
+`components/public/ComLigacoes.tsx` faz o link. TIPOS DE CRIME: `nome_en/nome_es`, `classe_en/classe_es` na `natureza` do DD360
+(`node scripts/traduzir-naturezas.js <chave> dados/DD360 --aplicar`, traduções em `scripts/dados/naturezas-dd360-traducoes.json`); a
+denúncia continua gravando o nome e o "quando" em PORTUGUÊS (a Central lê). Conteúdo do banco (notícias, avisos, procurados) e as
+perguntas próprias de cada natureza (`label_en/label_es`, ainda vazias) ficam no idioma em que foram cadastrados.
+Traduzidos: moldura (todos os layouts), rodapé, barra, cabeçalhos das páginas, Como funciona, busca, páginas iniciais Clássico e
+Denúncia guiada, formulário, confirmação, acompanhamento, captcha e o botão do chat. FALTA: as páginas iniciais Institucional,
+Impacto, Compacto, Menu lateral, Tela dividida, Mosaico e Jornal, os rótulos das listas (procurados, desaparecidos...) e o chatbot
+(bloco de idioma no Chatbot Builder — próxima etapa).

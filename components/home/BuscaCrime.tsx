@@ -7,26 +7,30 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, Search } from "lucide-react";
 import { abrirAssistente, linkNatureza } from "@/lib/acolhimento";
 import type { NaturezaSite } from "@/lib/data";
+import { useIdioma } from "@/components/public/Idioma";
+import { nomeNoIdioma } from "@/lib/i18n";
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function BuscaCrime({ naturezas }: { naturezas: NaturezaSite[] }) {
   const router = useRouter();
+  const { t, idioma } = useIdioma();
   const [q, setQ] = useState("");
   const achadas = useMemo(() => {
-    const t = semAcento(q.trim());
-    return t.length < 2 ? [] : naturezas.filter((n) => semAcento(`${n.nome} ${n.classe}`).includes(t)).slice(0, 7);
+    // acha pelo nome em português E no idioma da tela (nome_en/nome_es da natureza)
+    const termo = semAcento(q.trim());
+    return termo.length < 2 ? [] : naturezas.filter((n) => semAcento(`${n.nome} ${n.classe} ${n.nomeTr?.en || ""} ${n.nomeTr?.es || ""} ${n.classeTr?.en || ""} ${n.classeTr?.es || ""}`).includes(termo)).slice(0, 7);
   }, [q, naturezas]);
   return (
     <form className="gd-busca" role="search" onSubmit={(e) => { e.preventDefault(); router.push(achadas[0] ? linkNatureza(achadas[0].nome) : "/denuncie"); }}>
       <div className="gd-busca-campo">
         <Search size={18} aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="O que você quer denunciar? Ex.: tráfico, golpe pelo Pix, arma" aria-label="O que você quer denunciar?" />
-        <button type="submit" className="btn btn-red">Buscar</button>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("gd.busca")} aria-label={t("gd.oQue")} />
+        <button type="submit" className="btn btn-red">{t("gd.buscar")}</button>
       </div>
       {achadas.length > 0 && (
         <ul className="gd-sugestoes">
-          {achadas.map((n) => <li key={n.id}><Link href={linkNatureza(n.nome)}><b>{n.nome}</b><small>{n.classe}</small><ChevronRight size={16} /></Link></li>)}
+          {achadas.map((n) => <li key={n.id}><Link href={linkNatureza(n.nome)}><b>{nomeNoIdioma(idioma, n.nome, n.nomeTr)}</b><small>{nomeNoIdioma(idioma, n.classe, n.classeTr)}</small><ChevronRight size={16} /></Link></li>)}
         </ul>
       )}
     </form>
@@ -34,11 +38,12 @@ export function BuscaCrime({ naturezas }: { naturezas: NaturezaSite[] }) {
 }
 
 export function BotaoAssistente({ nome, imagem }: { nome: string; imagem: string }) {
+  const { t } = useIdioma();
   return (
     <button type="button" className="gd-assistente" onClick={abrirAssistente}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={imagem} alt="" />
-      <span><b>Não sabe qual é o crime? Converse com o {nome}</b><small>Conte com suas palavras. Ele ajuda a montar a denúncia.</small></span>
+      <span><b>{t("gd.assistente", { nome })}</b><small>{t("gd.assistenteSub")}</small></span>
       <ChevronRight size={20} />
     </button>
   );

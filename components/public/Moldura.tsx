@@ -15,6 +15,8 @@ import ForaDaCentral from "./ForaDaCentral";
 import Footer from "./Footer";
 import { BotaoTema } from "./Tema";
 import { useConfiguracao } from "./AoVivo";
+import { useIdioma } from "./Idioma";
+import { IDIOMAS } from "@/lib/i18n";
 import { LAYOUTS_HOME, layoutDe, type IdLayout } from "@/lib/layoutsHome";
 import type { Baralho } from "@/types/baralho";
 import type { Pagina } from "@/types/conteudo";
@@ -54,7 +56,7 @@ function icone(href: string, t = 18) {
   return <BookOpen size={t} />;
 }
 /** Itens soltos (sem o grupo Restrito — fica no rodapé): para os menus de uma linha só. */
-const planos = (itens: ItemMenu[]) => itens.flatMap((g) => (g.tipo === "link" ? [g.link] : g.nome === "Restrito" ? [] : g.itens));
+const planos = (itens: ItemMenu[]) => itens.flatMap((g) => (g.tipo === "link" ? [g.link] : g.itens.some((i) => i.href === "/admin") ? [] : g.itens));
 
 function AvisoPrevia({ layout }: { layout: IdLayout }) {
   const nome = LAYOUTS_HOME.find((l) => l.id === layout)?.nome;
@@ -74,6 +76,7 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
   const rota = usePathname() || "/";
   const { layout, previa } = useLayoutSite();
   const { itens } = useMenu(baralhosIniciais, paginasIniciais);
+  const { t, idioma } = useIdioma();
   const denunciar = c.menuDenuncie !== false;
   const aviso = previa ? <AvisoPrevia layout={layout} /> : null;
   // na prévia, "Início" volta para a página inicial DO LAYOUT em prévia
@@ -106,8 +109,8 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
             ))}
           </nav>
           <div className="hm-lat-rodape">
-            {denunciar && <Link href="/denuncie" className="hm-lat-181"><Send size={18} /><span><b>Denunciar</b><small>anônimo e seguro</small></span></Link>}
-            <Link href="/busca" className="busca" aria-label="Buscar no site"><Search size={19} /></Link>
+            {denunciar && <Link href="/denuncie" className="hm-lat-181"><Send size={18} /><span><b>{t("menu.denunciar")}</b><small>{t("ml.anonimoSeguro")}</small></span></Link>}
+            <Link href="/busca" className="busca" aria-label={t("menu.buscar")}><Search size={19} /></Link>
             <BotaoTema sempre />
           </div>
         </aside>
@@ -127,12 +130,12 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
         <aside className="ml-div-painel" style={{ ["--banner" as any]: `url('${c.imagemFundoUrl || "/images/hero-bg.jpg"}')` }}>
           <Link href={h("/")} className="hm-div-logo"><LogoMarca branco /></Link>
           <div className="hm-div-chamada">
-            <span className="eyebrow">Canal seguro e sigiloso</span>
-            <h1>Viu?<br />Sabe?<br /><span className="vermelho">Denuncie.</span></h1>
-            <p>Sem nome, sem telefone, sem rastro. Sua informação pode salvar vidas.</p>
+            <span className="eyebrow">{t("home.selo")}</span>
+            <h1>{t("home.viuSabe")}<br /><span className="vermelho">{t("home.denuncie")}</span></h1>
+            <p>{t("ml.semRastro")}</p>
             <div className="hm-div-acoes">
-              {denunciar && <Link href="/denuncie" className="btn btn-red btn-grande"><Send size={22} /><span><b>Fazer denúncia</b><small>anônima e segura</small></span></Link>}
-              <a href="tel:181" className="btn hm-btn-vidro btn-grande"><Phone size={22} /><span><b>Ligue 181</b><small>grátis, 24 horas</small></span></a>
+              {denunciar && <Link href="/denuncie" className="btn btn-red btn-grande"><Send size={22} /><span><b>{t("menu.fazerDenuncia")}</b><small>{t("home.fazerSub")}</small></span></Link>}
+              <a href="tel:181" className="btn hm-btn-vidro btn-grande"><Phone size={22} /><span><b>{t("ml.ligue181")}</b><small>{t("ml.gratis24")}</small></span></a>
             </div>
           </div>
           {c.imagemFundoUrl && c.imagemFundoCredito ? <small className="hm-div-credito">{c.imagemFundoCredito}</small> : <span />}
@@ -140,7 +143,7 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
         <div className="ml-div-corpo">
           <div className="ml-div-topo">
             <nav aria-label="Menu principal">{lista.map((i) => <Link key={i.href} href={h(i.href)} className={ehAtual(i.href, rota) ? "ativo" : ""}>{i.rotulo}</Link>)}</nav>
-            <Link href="/busca" className="busca" aria-label="Buscar no site"><Search size={19} /></Link>
+            <Link href="/busca" className="busca" aria-label={t("menu.buscar")}><Search size={19} /></Link>
             <BotaoTema sempre />
           </div>
           <main id="conteudo">{children}</main>
@@ -159,9 +162,9 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
           <div className="container">
             <Link href={h("/")} className="hm-mos-logo"><LogoTopo /></Link>
             <nav aria-label="Menu principal">{lista.map((i) => <Link key={i.href} href={h(i.href)} className={ehAtual(i.href, rota) ? "ativo" : ""}>{i.rotulo}</Link>)}</nav>
-            <Link href="/busca" className="busca" aria-label="Buscar no site"><Search size={19} /></Link>
+            <Link href="/busca" className="busca" aria-label={t("menu.buscar")}><Search size={19} /></Link>
             <BotaoTema sempre />
-            {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={16} /> Denunciar</Link>}
+            {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={16} /> {t("menu.denunciar")}</Link>}
           </div>
         </header>
         <main id="conteudo">{children}</main>
@@ -173,25 +176,25 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
 
   // jornal
   const lista = planos(itens);
-  const hoje = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
+  const hoje = new Date().toLocaleDateString(IDIOMAS.find((i) => i.id === idioma)?.html || "pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
   return (
     <>
       <div className="hm-jor-faixa">
         <div className="container">
           <span suppressHydrationWarning>{hoje}</span>
-          <span>Denúncia anônima · <a href="tel:181">Ligue 181</a></span>
-          <Link href="/busca" className="busca" aria-label="Buscar no site"><Search size={17} /></Link>
+          <span>{t("f.anonima")} · <a href="tel:181">{t("ml.ligue181")}</a></span>
+          <Link href="/busca" className="busca" aria-label={t("menu.buscar")}><Search size={17} /></Link>
           <BotaoTema sempre />
         </div>
       </div>
       <header className="hm-jor-cab container">
         <Link href={h("/")} className="hm-jor-logo"><LogoTopo /></Link>
-        <p>O canal do cidadão com a segurança pública</p>
+        <p>{t("ml.canal")}</p>
       </header>
       <nav className="hm-jor-menu" aria-label="Menu principal">
         <div className="container">
           {lista.map((i) => <Link key={i.href} href={h(i.href)} className={ehAtual(i.href, rota) ? "ativo" : ""}>{i.rotulo}</Link>)}
-          {denunciar && <Link href="/denuncie" className="ml-jor-denunciar">Denunciar <ChevronRight size={14} /></Link>}
+          {denunciar && <Link href="/denuncie" className="ml-jor-denunciar">{t("menu.denunciar")} <ChevronRight size={14} /></Link>}
         </div>
       </nav>
       <main id="conteudo" className="ml-jor-conteudo">{children}</main>

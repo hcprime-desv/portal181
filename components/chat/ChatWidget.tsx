@@ -6,6 +6,7 @@ import ChatMotor from "./ChatMotor";
 import { motorChat } from "@/lib/chatMotor";
 import { useConfiguracao } from "@/components/public/AoVivo";
 import SairRapido from "@/components/public/SairRapido";
+import { useIdioma } from "@/components/public/Idioma";
 import { EVENTO_ABRIR_ASSISTENTE, assistente } from "@/lib/acolhimento";
 import styles from "./ChatWidget.module.css";
 
@@ -46,6 +47,7 @@ export default function ChatWidget({
   // ASSISTENTE (dono, 02/12/2026 — proposta de modernização): o chat ganha o nome e a imagem do personagem da Configuração
   // (lib/acolhimento.ts) e abre pelos botões "Converse com o assistente" das páginas (evento EVENTO_ABRIR_ASSISTENTE).
   const c = useConfiguracao();
+  const { t } = useIdioma();
   const a = assistente(c);
   useEffect(() => {
     const abrir = () => setAberto(true);
@@ -71,9 +73,9 @@ export default function ChatWidget({
         type="button"
         className={styles.botaoFlutuante}
         onClick={() => setAberto((v) => !v)}
-        aria-label={aberto ? "Fechar chat" : "Abrir chat"}
+        aria-label={aberto ? t("chat.fechar") : t("chat.abrir")}
       >
-        {!aberto && <span className={styles.balao}>{rotuloBotao === "Canal de Denúncias" ? `Converse com o ${a.nome}` : rotuloBotao}</span>}
+        {!aberto && <span className={styles.balao}>{rotuloBotao === "Canal de Denúncias" ? t("chat.converse", { nome: a.nome }) : rotuloBotao}</span>}
         {aberto ? <X size={24} /> : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={a.acenando} alt="" className={styles.avatarBotao} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />

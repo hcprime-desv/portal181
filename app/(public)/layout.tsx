@@ -5,6 +5,8 @@ import AvisosClient from "@/components/public/AvisosClient";
 import AudienciaTracker from "@/components/public/AudienciaTracker";
 import ForaDaCentral from "@/components/public/ForaDaCentral";
 import { AoVivoProvider } from "@/components/public/AoVivo";
+import { IdiomaProvider } from "@/components/public/Idioma";
+import { idiomaAtual } from "@/lib/i18nServidor";
 import { listarBaralhosAtivos, listarPaginasPublicadas, listarAvisosAtivos, listarConfiguracao } from "@/lib/data";
 
 export const revalidate = 300;
@@ -13,13 +15,16 @@ export const revalidate = 300;
 // páginas, avisos e configuração saem certos no HTML (SSR) e seguem ao vivo
 // no navegador (AoVivoProvider e os subscribe* de cada componente).
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [baralhos, paginas, avisos, configuracao] = await Promise.all([
+  const [baralhos, paginas, avisos, configuracao, idioma] = await Promise.all([
     listarBaralhosAtivos(),
     listarPaginasPublicadas(),
     listarAvisosAtivos(),
     listarConfiguracao(),
+    idiomaAtual(),
   ]);
   return (
+    // idioma da parte pública (PT · EN · ES — lib/i18n.ts); /admin e /central ficam fora deste provedor (português)
+    <IdiomaProvider idioma={idioma}>
     <AoVivoProvider inicial={configuracao}>
       {/* acessibilidade (A+/A−, alto contraste, Libras) e o aviso fixo de emergência — em todos os layouts */}
       <ForaDaCentral><BarraAcessibilidade /></ForaDaCentral>
@@ -36,5 +41,6 @@ export default async function PublicLayout({ children }: { children: React.React
         />
       </ForaDaCentral>
     </AoVivoProvider>
+    </IdiomaProvider>
   );
 }

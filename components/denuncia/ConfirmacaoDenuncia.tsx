@@ -10,12 +10,15 @@ import { Check, Copy } from "lucide-react";
 import { useConfiguracao } from "@/components/public/AoVivo";
 import SairRapido from "@/components/public/SairRapido";
 import { assistente, canaisApoio } from "@/lib/acolhimento";
+import { useIdioma } from "@/components/public/Idioma";
+import type { ChaveTexto } from "@/lib/i18n";
 
 function Copiar({ texto }: { texto: string }) {
   const [ok, setOk] = useState(false);
+  const { t } = useIdioma();
   return (
     <button type="button" className="btn btn-outline dz-copiar" onClick={async () => { try { await navigator.clipboard.writeText(texto); setOk(true); setTimeout(() => setOk(false), 2500); } catch { /* */ } }}>
-      {ok ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}
+      {ok ? <><Check size={16} /> {t("c.copiado")}</> : <><Copy size={16} /> {t("c.copiar")}</>}
     </button>
   );
 }
@@ -23,36 +26,36 @@ function Copiar({ texto }: { texto: string }) {
 export default function ConfirmacaoDenuncia({ protocolo, sensivel = false, onNovaDenuncia }: { protocolo: string; sensivel?: boolean; onNovaDenuncia: () => void }) {
   const c = useConfiguracao();
   const a = assistente(c);
+  const { t } = useIdioma();
+  // canais de apoio: os textos padrão têm tradução; os escritos no /admin ficam como estão
+  const textoCanal = (tx: string) => { const k = `apoio.${tx}` as ChaveTexto; const r = t(k); return r === k ? tx : r; };
   const canais = sensivel ? canaisApoio(c) : [];
   return (
     <div className={`dz-confirma${sensivel ? " sensivel" : ""}`}>
       {sensivel && <div className="dz-confirma-sair"><SairRapido /></div>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="dz-mascote" src={sensivel ? a.acolhedor : a.comemorando} alt={a.nome} />
-      <h2>{sensivel ? "Recebemos sua denúncia" : "Denúncia enviada!"}</h2>
+      <h2>{sensivel ? t("c.recebemos") : t("c.enviada")}</h2>
       <p className="dz-confirma-txt">
-        {sensivel
-          ? <>Você fez a coisa certa. Sua denúncia é anônima e será tratada <b>com cuidado</b> pela nossa equipe.</>
-          : <>Obrigado por ajudar. Sua denúncia é <b>anônima</b> e já está com a nossa equipe.</>}
+        {sensivel ? t("c.certa") : t("c.obrigado")}
       </p>
       <div className="dz-protocolo">
-        <div><small>Protocolo</small><b>{protocolo}</b></div>
+        <div><small>{t("c.protocolo")}</small><b>{protocolo}</b></div>
         <Copiar texto={protocolo} />
       </div>
       <div className="dz-guarde">
-        <b>Guarde em local seguro.</b> Sem o protocolo não é possível acompanhar a denúncia. Se alguém usa o mesmo celular, anote em
-        papel e apague o print.
+        <b>{t("c.guarde")}</b> {t("c.guardeTxt")}
       </div>
       {canais.length > 0 && (
         <div className="dz-apoio">
-          <b>Precisa de apoio? Você não está só.</b>
-          <ul>{canais.map((x) => <li key={x.numero}><a href={`tel:${x.numero.replace(/\D/g, "")}`}>{x.numero}</a> · {x.texto}</li>)}</ul>
+          <b>{t("c.apoio")}</b>
+          <ul>{canais.map((x) => <li key={x.numero}><a href={`tel:${x.numero.replace(/\D/g, "")}`}>{x.numero}</a> · {textoCanal(x.texto)}</li>)}</ul>
         </div>
       )}
       <div className="dz-confirma-acoes">
-        <Link href={`/acompanhar?protocolo=${encodeURIComponent(protocolo)}`} className="btn btn-red">Acompanhar esta denúncia</Link>
-        <Link href="/" className="btn btn-outline">Voltar ao início</Link>
-        <button type="button" className="btn btn-outline" onClick={onNovaDenuncia}>Fazer outra denúncia</button>
+        <Link href={`/acompanhar?protocolo=${encodeURIComponent(protocolo)}`} className="btn btn-red">{t("c.acompanhar")}</Link>
+        <Link href="/" className="btn btn-outline">{t("c.inicio")}</Link>
+        <button type="button" className="btn btn-outline" onClick={onNovaDenuncia}>{t("c.outra")}</button>
       </div>
     </div>
   );

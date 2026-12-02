@@ -148,11 +148,20 @@ export function subscribeNaturezas(callback: (dados: string[]) => void): Unsubsc
 
 // Naturezas COMPLETAS (dono, 02/12/2026 — proposta de modernização): nome, CLASSE (= o grupo do "O que você quer denunciar?") e as
 // perguntas próprias (`fields` do DD360, ex.: "Quantidade aproximada") que o formulário mostra na etapa "O que aconteceu".
-export type NaturezaSite = { id: string; nome: string; classe: string; campos: { nome: string; rotulo: string }[] };
+// IDIOMAS (02/12/2026): `nome_en`/`nome_es`, `classe_en`/`classe_es` e, nas perguntas, `label_en`/`label_es` — a denúncia continua
+// gravando o nome em PORTUGUÊS (é o que a Central do DD360 conhece); a tradução é só para mostrar (lib/i18n.ts → nomeNoIdioma).
+type Trad = { en?: string; es?: string };
+export type NaturezaSite = {
+  id: string; nome: string; classe: string; campos: { nome: string; rotulo: string; rotuloTr?: Trad }[];
+  nomeTr?: Trad; classeTr?: Trad;
+};
+const trad = (d: any, campo: string): Trad | undefined =>
+  d?.[`${campo}_en`] || d?.[`${campo}_es`] ? { en: d[`${campo}_en`] || undefined, es: d[`${campo}_es`] || undefined } : undefined;
 const paraNaturezaSite = (d: any): NaturezaSite => ({
   id: String(d.id), nome: String(d.nome), classe: String(d.classe || "Outros crimes"),
   campos: (Array.isArray(d.fields) ? d.fields : []).filter((f: any) => f && (f.name || f.id))
-    .map((f: any) => ({ nome: String(f.name || f.id), rotulo: String(f.label || f.name || f.id) })),
+    .map((f: any) => ({ nome: String(f.name || f.id), rotulo: String(f.label || f.name || f.id), rotuloTr: trad(f, "label") })),
+  nomeTr: trad(d, "nome"), classeTr: trad(d, "classe"),
 });
 const NATUREZAS_SITE_MOCK: NaturezaSite[] = NATUREZAS.map((n, i) => ({ id: `n${i}`, nome: n, classe: "Outros crimes", campos: [] }));
 /** Uma por nome (a tabela do DD360 pode ter o mesmo nome repetido), em ordem alfabética. */
@@ -182,10 +191,10 @@ export function subscribeNaturezasSite(callback: (dados: NaturezaSite[]) => void
 }
 
 /** Grupos (classes) com as naturezas, na ordem alfabética; "Outros crimes" no fim. */
-export function gruposDeNaturezas(lista: NaturezaSite[]): { classe: string; naturezas: NaturezaSite[] }[] {
+export function gruposDeNaturezas(lista: NaturezaSite[]): { classe: string; classeTr?: Trad; naturezas: NaturezaSite[] }[] {
   const g = new Map<string, NaturezaSite[]>();
   for (const n of lista) g.set(n.classe, [...(g.get(n.classe) ?? []), n]);
-  return [...g.entries()].map(([classe, naturezas]) => ({ classe, naturezas }))
+  return [...g.entries()].map(([classe, naturezas]) => ({ classe, classeTr: naturezas.find((n) => n.classeTr)?.classeTr, naturezas }))
     .sort((a, b) => (a.classe === "Outros crimes" ? 1 : b.classe === "Outros crimes" ? -1 : a.classe.localeCompare(b.classe, "pt-BR")));
 }
 

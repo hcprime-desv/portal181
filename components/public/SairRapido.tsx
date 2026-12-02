@@ -4,12 +4,14 @@
 import { LogOut } from "lucide-react";
 import { useConfiguracao } from "./AoVivo";
 import { sairRapido, sairRapidoUrl } from "@/lib/acolhimento";
+import { useIdioma } from "./Idioma";
 
 export default function SairRapido({ className = "" }: { className?: string }) {
   const c = useConfiguracao();
+  const { t } = useIdioma();
   return (
-    <button type="button" className={`sair-rapido ${className}`} onClick={() => sairRapido(sairRapidoUrl(c))} title="Fecha esta página e abre uma página neutra">
-      <LogOut size={15} /> Sair rápido
+    <button type="button" className={`sair-rapido ${className}`} onClick={() => sairRapido(sairRapidoUrl(c))} title={t("sair.dica")}>
+      <LogOut size={15} /> {t("sair.rapido")}
     </button>
   );
 }

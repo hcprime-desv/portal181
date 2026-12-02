@@ -55,6 +55,10 @@ export const WIZARD_INICIAL: WizardState = {
 
 /** As 4 ETAPAS do formulário (dono, 02/12/2026 — proposta de modernização: formulário curto, pensado para o celular). */
 export const ETAPAS = ["O que você quer denunciar", "Onde e quando", "O que aconteceu", "Provas e envio"] as const;
+/** rótulo de cada etapa no idioma do site (lib/i18n.ts) */
+export const ETAPAS_TXT = ["f.etapa1", "f.etapa2", "f.etapa3", "f.etapa4"] as const;
+/** "quando" é GRAVADO em português (a Central lê); a tela mostra no idioma (QUANDO_TXT) */
 export const OPCOES_QUANDO = ["Está acontecendo agora", "Hoje", "Nos últimos dias", "Há mais tempo"] as const;
+export const QUANDO_TXT = { "Está acontecendo agora": "f.q.agora", "Hoje": "f.q.hoje", "Nos últimos dias": "f.q.dias", "Há mais tempo": "f.q.tempo" } as const;
 
 export const PASSOS = ["Tipo", "Relato", "Local", "Envolvidos", "Veículos", "Anexos", "Revisão"] as const;

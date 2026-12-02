@@ -8,10 +8,13 @@
 // (lib/denunciaClient.ts). A confirmação muda nos TEMAS SENSÍVEIS (sem comemoração, com os canais de apoio).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronLeft, Paperclip, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
-import { ETAPAS, OPCOES_QUANDO, WIZARD_INICIAL, type WizardState } from "@/types/wizard";
+import { ETAPAS, ETAPAS_TXT, OPCOES_QUANDO, QUANDO_TXT, WIZARD_INICIAL, type WizardState } from "@/types/wizard";
+import { useIdioma } from "@/components/public/Idioma";
+import { nomeNoIdioma } from "@/lib/i18n";
 import ConfirmacaoDenuncia from "./ConfirmacaoDenuncia";
 import Captcha, { type CaptchaHandle } from "@/components/common/Captcha";
 import SairRapido from "@/components/public/SairRapido";
+import ComLigacoes from "@/components/public/ComLigacoes";
 import { useConfiguracao } from "@/components/public/AoVivo";
 import { registrarDenuncia } from "@/lib/denunciaClient";
 import { registrarEvento } from "@/lib/audiencia";
@@ -24,6 +27,8 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 
 export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInicial?: string }) {
   const config = useConfiguracao();
+  const { t, idioma } = useIdioma();
+  const nomeTipo = (n?: NaturezaSite) => (n ? nomeNoIdioma(idioma, n.nome, n.nomeTr) : dados.natureza);
   const [naturezas, setNaturezas] = useState<NaturezaSite[]>([]);
   useEffect(() => subscribeNaturezasSite(setNaturezas), []);
 
@@ -56,7 +61,8 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
 
   const grupos = useMemo(() => {
     const termo = semAcento(busca.trim());
-    const filtradas = termo ? naturezas.filter((n) => semAcento(`${n.nome} ${n.classe}`).includes(termo)) : naturezas;
+    // a busca acha pelo nome em português E no idioma da tela
+    const filtradas = termo ? naturezas.filter((n) => semAcento(`${n.nome} ${n.classe} ${n.nomeTr?.en || ""} ${n.nomeTr?.es || ""} ${n.classeTr?.en || ""} ${n.classeTr?.es || ""}`).includes(termo)) : naturezas;
     return gruposDeNaturezas(filtradas);
   }, [naturezas, busca]);
 
@@ -64,8 +70,8 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
   const irPara = (p: number) => { setErro(null); setPasso(p); topoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   function proximo() {
-    if (passo === 1 && !dados.natureza) return setErro("Escolha o que você quer denunciar.");
-    if (passo === 3 && dados.relato.trim().length < 10) return setErro("Conte com um pouco mais de detalhes o que aconteceu.");
+    if (passo === 1 && !dados.natureza) return setErro(t("f.e1.erro"));
+    if (passo === 3 && dados.relato.trim().length < 10) return setErro(t("f.e3.erro"));
     if (passo === 1 && !jaContouInicioRef.current) { jaContouInicioRef.current = true; registrarEvento("denunciaIniciada"); }
     irPara(Math.min(passo + 1, ETAPAS.length));
   }
@@ -83,7 +89,7 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
       setDados((d) => ({ ...d, anexos: [...d.anexos, ...novos], enviandoAnexo: false }));
     } catch (e) {
       console.error(e);
-      setErro("Não foi possível enviar o(s) arquivo(s). Tente novamente.");
+      setErro(t("f.anexoErro"));
       setDados((d) => ({ ...d, enviandoAnexo: false }));
     }
   }
@@ -104,7 +110,7 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
       topoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       console.error(e);
-      setErro("Não foi possível registrar a denúncia agora. Tente novamente.");
+      setErro(t("f.erroEnvio"));
       captchaRef.current?.regenerar();
       setCaptchaValido(false);
     } finally {
@@ -125,93 +131,93 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
   return (
     <div className="dz-form" ref={topoRef}>
       <div className="dz-topo">
-        {passo > 1 ? <button type="button" className="dz-voltar" onClick={() => irPara(passo - 1)} aria-label="Voltar"><ChevronLeft size={22} /></button> : <span />}
+        {passo > 1 ? <button type="button" className="dz-voltar" onClick={() => irPara(passo - 1)} aria-label={t("f.voltar")}><ChevronLeft size={22} /></button> : <span />}
         <div className="dz-titulo">
-          <b>{dados.natureza || "Nova denúncia"}</b>
-          <span><ShieldCheck size={13} /> Denúncia anônima</span>
+          <b>{dados.natureza ? nomeTipo(escolhida) : t("f.nova")}</b>
+          <span><ShieldCheck size={13} /> {t("f.anonima")}</span>
         </div>
         <SairRapido />
       </div>
 
-      <div className="dz-progresso" aria-label={`Etapa ${passo} de ${ETAPAS.length}`}>
-        <div className="dz-progresso-txt"><span>Etapa {passo} de {ETAPAS.length}: <b>{ETAPAS[passo - 1]}</b></span><span>{pct}%</span></div>
+      <div className="dz-progresso" aria-label={t("f.etapa", { n: passo, t: ETAPAS.length })}>
+        <div className="dz-progresso-txt"><span>{t("f.etapa", { n: passo, t: ETAPAS.length })}: <b>{t(ETAPAS_TXT[passo - 1])}</b></span><span>{pct}%</span></div>
         <div className="dz-barras">{ETAPAS.map((e, i) => <i key={e} className={i < passo ? "feita" : ""} />)}</div>
       </div>
 
       <div className="dz-corpo">
         {passo === 1 && (
           <>
-            <h2>O que você quer denunciar?</h2>
-            <p className="dz-dica">Escolha o tipo. Não achou? Use <b>Outros crimes</b> ou converse com o assistente no botão do canto da tela.</p>
-            <label className="dz-busca"><Search size={18} /><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: tráfico, golpe pelo Pix, arma, maus-tratos" aria-label="Buscar o tipo de crime" /></label>
+            <h2>{t("gd.oQue")}</h2>
+            <p className="dz-dica">{t("f.e1.dica")}</p>
+            <label className="dz-busca"><Search size={18} /><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t("f.e1.busca")} aria-label={t("f.e1.busca")} /></label>
             {grupos.map((g) => (
               <div key={g.classe} className="dz-grupo">
-                <h3>{g.classe}</h3>
+                <h3>{nomeNoIdioma(idioma, g.classe, g.classeTr)}</h3>
                 <div className="dz-chips">
                   {g.naturezas.map((n) => (
                     <button key={n.id} type="button" className={`dz-chip${dados.natureza === n.nome ? " sel" : ""}`}
-                      onClick={() => setDados((d) => ({ ...d, natureza: n.nome, classe: n.classe, campos: d.natureza === n.nome ? d.campos : {} }))}>{n.nome}</button>
+                      onClick={() => setDados((d) => ({ ...d, natureza: n.nome, classe: n.classe, campos: d.natureza === n.nome ? d.campos : {} }))}>{nomeTipo(n)}</button>
                   ))}
                 </div>
               </div>
             ))}
-            {!grupos.length && <p className="dz-dica">Nada encontrado para “{busca}”. Tente outra palavra ou escolha <b>Outros crimes</b>.</p>}
+            {!grupos.length && <p className="dz-dica">{t("f.e1.nada", { q: busca })}</p>}
           </>
         )}
 
         {passo === 2 && (
           <>
-            <h2>Onde e quando aconteceu?</h2>
-            <p className="dz-dica">Preencha o que souber. Não é preciso o endereço exato: um ponto de referência já ajuda.</p>
-            <div className="dz-chips" role="radiogroup" aria-label="Quando aconteceu">
-              {OPCOES_QUANDO.map((q) => <button key={q} type="button" role="radio" aria-checked={dados.quando === q} className={`dz-chip${dados.quando === q ? " sel" : ""}`} onClick={() => set("quando", dados.quando === q ? "" : q)}>{q}</button>)}
+            <h2>{t("f.e2.titulo")}</h2>
+            <p className="dz-dica">{t("f.e2.dica")}</p>
+            <div className="dz-chips" role="radiogroup" aria-label={t("f.quando")}>
+              {OPCOES_QUANDO.map((q) => <button key={q} type="button" role="radio" aria-checked={dados.quando === q} className={`dz-chip${dados.quando === q ? " sel" : ""}`} onClick={() => set("quando", dados.quando === q ? "" : q)}>{t(QUANDO_TXT[q])}</button>)}
             </div>
             {dados.quando === "Está acontecendo agora" && (
-              <div className="dz-alerta"><AlertTriangle size={18} /> Se alguém corre perigo agora, ligue <a href="tel:190">190</a> (Polícia) ou <a href="tel:193">193</a> (Bombeiros). Depois, continue a denúncia.</div>
+              <div className="dz-alerta"><AlertTriangle size={18} /> <ComLigacoes texto={t("f.e2.perigo")} /></div>
             )}
             <div className="form-grid" style={{ marginTop: 16 }}>
-              <div className="field"><label>Município</label><input value={dados.municipio} onChange={(e) => set("municipio", e.target.value)} /></div>
-              <div className="field"><label>Bairro</label><input value={dados.bairro} onChange={(e) => set("bairro", e.target.value)} /></div>
-              <div className="field full"><label>Endereço / ponto de referência</label><input value={dados.endereco} onChange={(e) => set("endereco", e.target.value)} placeholder="Rua, número, perto de quê" /></div>
+              <div className="field"><label>{t("f.municipio")}</label><input value={dados.municipio} onChange={(e) => set("municipio", e.target.value)} /></div>
+              <div className="field"><label>{t("f.bairro")}</label><input value={dados.bairro} onChange={(e) => set("bairro", e.target.value)} /></div>
+              <div className="field full"><label>{t("f.endereco")}</label><input value={dados.endereco} onChange={(e) => set("endereco", e.target.value)} placeholder={t("f.enderecoPh")} /></div>
             </div>
           </>
         )}
 
         {passo === 3 && (
           <>
-            <h2>Conte o que você sabe</h2>
-            <p className="dz-dica">Quanto mais detalhes, melhor. <b>Não escreva o seu nome</b> nem nada que identifique você.</p>
+            <h2>{t("f.e3.titulo")}</h2>
+            <p className="dz-dica">{t("f.e3.dica")}</p>
             <div className="field full">
-              <textarea value={dados.relato} maxLength={MAX_RELATO} onChange={(e) => set("relato", e.target.value)} placeholder="O que aconteceu, quem faz, como, com que frequência..." aria-label="Relato" />
-              <small className="dz-contador">{dados.relato.length} / {MAX_RELATO.toLocaleString("pt-BR")}</small>
+              <textarea value={dados.relato} maxLength={MAX_RELATO} onChange={(e) => set("relato", e.target.value)} placeholder={t("f.e3.ph")} aria-label={t("f.relato")} />
+              <small className="dz-contador">{dados.relato.length} / {MAX_RELATO.toLocaleString(idioma === "pt" ? "pt-BR" : idioma)}</small>
             </div>
             {escolhida && escolhida.campos.length > 0 && (
               <div className="form-grid">
                 {escolhida.campos.map((c) => (
-                  <div key={c.nome} className="field"><label>{c.rotulo}</label>
+                  <div key={c.nome} className="field"><label>{nomeNoIdioma(idioma, c.rotulo, c.rotuloTr)}</label>
                     <input value={dados.campos[c.nome] ?? ""} onChange={(e) => set("campos", { ...dados.campos, [c.nome]: e.target.value })} /></div>
                 ))}
               </div>
             )}
             <details className="dz-mais" open={dados.envolvidos.length > 0 || dados.veiculos.length > 0}>
-              <summary>Sabe quem está envolvido ou algum veículo? (opcional)</summary>
+              <summary>{t("f.e3.mais")}</summary>
               {dados.envolvidos.map((env, i) => (
                 <div className="form-grid" key={`e${i}`}>
-                  <div className="field"><label>Nome ou apelido</label><input value={env.nome ?? ""} onChange={(e) => { const l = [...dados.envolvidos]; l[i] = { ...l[i], nome: e.target.value }; set("envolvidos", l); }} /></div>
-                  <div className="field"><label>Características / rede social</label><input value={env.caracteristicas ?? ""} onChange={(e) => { const l = [...dados.envolvidos]; l[i] = { ...l[i], caracteristicas: e.target.value }; set("envolvidos", l); }} /></div>
+                  <div className="field"><label>{t("f.envNome")}</label><input value={env.nome ?? ""} onChange={(e) => { const l = [...dados.envolvidos]; l[i] = { ...l[i], nome: e.target.value }; set("envolvidos", l); }} /></div>
+                  <div className="field"><label>{t("f.envCarac")}</label><input value={env.caracteristicas ?? ""} onChange={(e) => { const l = [...dados.envolvidos]; l[i] = { ...l[i], caracteristicas: e.target.value }; set("envolvidos", l); }} /></div>
                   <button type="button" className="btn btn-outline full" onClick={() => set("envolvidos", dados.envolvidos.filter((_, x) => x !== i))}><Trash2 size={16} /> Remover</button>
                 </div>
               ))}
               {dados.veiculos.map((v, i) => (
                 <div className="form-grid" key={`v${i}`}>
-                  <div className="field"><label>Placa</label><input value={v.placa ?? ""} onChange={(e) => { const l = [...dados.veiculos]; l[i] = { ...l[i], placa: e.target.value }; set("veiculos", l); }} /></div>
-                  <div className="field"><label>Modelo / cor</label><input value={v.modelo ?? ""} onChange={(e) => { const l = [...dados.veiculos]; l[i] = { ...l[i], modelo: e.target.value }; set("veiculos", l); }} /></div>
+                  <div className="field"><label>{t("f.placa")}</label><input value={v.placa ?? ""} onChange={(e) => { const l = [...dados.veiculos]; l[i] = { ...l[i], placa: e.target.value }; set("veiculos", l); }} /></div>
+                  <div className="field"><label>{t("f.modelo")}</label><input value={v.modelo ?? ""} onChange={(e) => { const l = [...dados.veiculos]; l[i] = { ...l[i], modelo: e.target.value }; set("veiculos", l); }} /></div>
                   <button type="button" className="btn btn-outline full" onClick={() => set("veiculos", dados.veiculos.filter((_, x) => x !== i))}><Trash2 size={16} /> Remover</button>
                 </div>
               ))}
               <div className="dz-acoes-mais">
-                <button type="button" className="btn btn-outline" onClick={() => set("envolvidos", [...dados.envolvidos, {}])}><Plus size={16} /> Envolvido</button>
-                <button type="button" className="btn btn-outline" onClick={() => set("veiculos", [...dados.veiculos, {}])}><Plus size={16} /> Veículo</button>
+                <button type="button" className="btn btn-outline" onClick={() => set("envolvidos", [...dados.envolvidos, {}])}><Plus size={16} /> {t("f.envolvido")}</button>
+                <button type="button" className="btn btn-outline" onClick={() => set("veiculos", [...dados.veiculos, {}])}><Plus size={16} /> {t("f.veiculo")}</button>
               </div>
             </details>
           </>
@@ -219,28 +225,28 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
 
         {passo === 4 && (
           <>
-            <h2>Provas e envio</h2>
+            <h2>{t("f.e4.titulo")}</h2>
             <label className={`dz-anexar${dados.enviandoAnexo ? " ocupado" : ""}`}>
               <Plus size={22} />
-              <span><b>Anexar print, foto, vídeo ou áudio</b><small>Opcional. Removemos a localização das fotos.</small></span>
+              <span><b>{t("f.anexar")}</b><small>{t("f.anexarSub")}</small></span>
               <input type="file" multiple disabled={dados.enviandoAnexo} onChange={(e) => { onSelecionarArquivos(e.target.files); e.target.value = ""; }} />
             </label>
-            {dados.enviandoAnexo && <p className="dz-dica">Enviando…</p>}
+            {dados.enviandoAnexo && <p className="dz-dica">{t("f.enviando")}</p>}
             {dados.anexos.length > 0 && (
               <ul className="dz-anexos">
                 {dados.anexos.map((a, i) => (
                   <li key={a.url}><Paperclip size={14} /> {a.nome} <small>({a.tamanho})</small>
-                    <button type="button" onClick={() => set("anexos", dados.anexos.filter((_, x) => x !== i))}>remover</button></li>
+                    <button type="button" onClick={() => set("anexos", dados.anexos.filter((_, x) => x !== i))}>{t("f.removerAnexo")}</button></li>
                 ))}
               </ul>
             )}
             <div className="dz-revisao">
-              <div><small>Tipo</small><b>{dados.natureza}</b></div>
-              <div><small>Quando</small><b>{dados.quando || "Não informado"}</b></div>
-              <div><small>Local</small><b>{[dados.endereco, dados.bairro, dados.municipio].filter(Boolean).join(", ") || "Não informado"}</b></div>
-              <div className="dz-rev-relato"><small>Relato</small><p>{dados.relato}</p></div>
+              <div><small>{t("f.tipo")}</small><b>{nomeTipo(escolhida)}</b></div>
+              <div><small>{t("f.quando")}</small><b>{dados.quando ? t(QUANDO_TXT[dados.quando as keyof typeof QUANDO_TXT] ?? "f.naoInformado") : t("f.naoInformado")}</b></div>
+              <div><small>{t("f.local")}</small><b>{[dados.endereco, dados.bairro, dados.municipio].filter(Boolean).join(", ") || t("f.naoInformado")}</b></div>
+              <div className="dz-rev-relato"><small>{t("f.relato")}</small><p>{dados.relato}</p></div>
             </div>
-            <p className="dz-dica">Ao enviar, você recebe o <b>protocolo</b> para acompanhar a denúncia. Guarde em local seguro.</p>
+            <p className="dz-dica">{t("f.e4.dica")}</p>
             <Captcha ref={captchaRef} onChange={setCaptchaValido} className="field" />
           </>
         )}
@@ -249,10 +255,10 @@ export default function DenunciaWizard({ naturezaInicial = "" }: { naturezaInici
       </div>
 
       <div className="dz-rodape">
-        {passo > 1 ? <button type="button" className="btn btn-outline" onClick={() => irPara(passo - 1)} disabled={enviando}>Voltar</button> : <span />}
+        {passo > 1 ? <button type="button" className="btn btn-outline" onClick={() => irPara(passo - 1)} disabled={enviando}>{t("f.voltar")}</button> : <span />}
         {passo < ETAPAS.length
-          ? <button type="button" className="btn btn-red" onClick={proximo} disabled={dados.enviandoAnexo}>Continuar</button>
-          : <button type="button" className="btn btn-red" onClick={enviar} disabled={enviando || dados.enviandoAnexo || !captchaValido}>{enviando ? "Enviando…" : "Enviar denúncia"}</button>}
+          ? <button type="button" className="btn btn-red" onClick={proximo} disabled={dados.enviandoAnexo}>{t("f.continuar")}</button>
+          : <button type="button" className="btn btn-red" onClick={enviar} disabled={enviando || dados.enviandoAnexo || !captchaValido}>{enviando ? t("f.enviando") : t("f.enviar")}</button>}
       </div>
     </div>
   );

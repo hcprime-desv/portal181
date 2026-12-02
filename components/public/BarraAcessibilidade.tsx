@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Contrast, Hand, Minus, Plus } from "lucide-react";
 import { useConfiguracao } from "./AoVivo";
 import { avisoEmergencia } from "@/lib/acolhimento";
+import { SeletorIdioma, useIdioma } from "./Idioma";
 
 const CHAVE_FONTE = "a11y-fonte";
 const CHAVE_CONTRASTE = "a11y-contraste";
@@ -47,6 +48,7 @@ function carregarVLibras() {
 
 export default function BarraAcessibilidade() {
   const c = useConfiguracao();
+  const { t, idioma } = useIdioma();
   const [fonte, setFonte] = useState(100);
   const [contraste, setContraste] = useState(false);
   useEffect(() => {
@@ -66,21 +68,23 @@ export default function BarraAcessibilidade() {
     const ct = !contraste; setContraste(ct); aplicar(fonte, ct);
     try { localStorage.setItem(CHAVE_CONTRASTE, ct ? "1" : "0"); } catch { /* */ }
   };
-  const aviso = avisoEmergencia(c);
+  // em inglês/espanhol vale o aviso padrão traduzido (o texto do /admin é escrito em português)
+  const aviso = avisoEmergencia(c) && (idioma === "pt" ? avisoEmergencia(c) : t("emergencia.padrao"));
   const mostrarBarra = c.acessibilidade !== false;
-  if (!mostrarBarra && !aviso) return null;
+  if (!mostrarBarra && !aviso) return <div className="a11y-barra"><div className="container a11y-in"><SeletorIdioma /></div></div>;
   return (
     <div className="a11y-barra" role="region" aria-label="Acessibilidade e emergência">
       <div className="container a11y-in">
         {mostrarBarra && (
           <div className="a11y-botoes">
-            <a href="#conteudo" className="a11y-pular">Ir para o conteúdo</a>
-            <button type="button" onClick={() => mudarFonte(1)} aria-label="Aumentar o texto"><Plus size={13} /> A</button>
-            <button type="button" onClick={() => mudarFonte(-1)} aria-label="Diminuir o texto"><Minus size={13} /> A</button>
-            <button type="button" onClick={alternarContraste} aria-pressed={contraste}><Contrast size={13} /> Alto contraste</button>
-            {c.vlibras !== false && <button type="button" onClick={carregarVLibras}><Hand size={13} /> Libras</button>}
+            <a href="#conteudo" className="a11y-pular">{t("a11y.pular")}</a>
+            <button type="button" onClick={() => mudarFonte(1)} aria-label={t("a11y.aumentar")}><Plus size={13} /> A</button>
+            <button type="button" onClick={() => mudarFonte(-1)} aria-label={t("a11y.diminuir")}><Minus size={13} /> A</button>
+            <button type="button" onClick={alternarContraste} aria-pressed={contraste}><Contrast size={13} /> {t("a11y.contraste")}</button>
+            {c.vlibras !== false && <button type="button" onClick={carregarVLibras}><Hand size={13} /> {t("a11y.libras")}</button>}
           </div>
         )}
+        {mostrarBarra && <SeletorIdioma />}
         {aviso && <div className="a11y-emergencia"><AlertTriangle size={14} /> <AvisoComLinks texto={aviso} /></div>}
       </div>
     </div>

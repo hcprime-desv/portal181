@@ -13,6 +13,8 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Menu, Search, Send, X } from "lucide-react";
 import { subscribeBaralhosAtivos, subscribePaginasPublicadas } from "@/lib/data";
 import { nomeDoSite, useConfiguracao } from "./AoVivo";
+import { useIdioma } from "./Idioma";
+import { traduzir, type Idioma } from "@/lib/i18n";
 import { BotaoTema } from "./Tema";
 import type { Baralho } from "@/types/baralho";
 import type { Configuracao, Pagina } from "@/types/conteudo";
@@ -53,7 +55,8 @@ const fixo = (c: Configuracao, k: ChaveMenu, href: string, rotulo: string): Item
 // padrão), o que pode crescer vira submenu: "Baralhos" e "Institucional"
 // (Sobre + páginas do Menu; páginas com o mesmo "submenu" ficam juntas,
 // sob o nome dele como subtítulo).
-export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina[]): ItemMenu[] {
+export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina[], idioma: Idioma = "pt"): ItemMenu[] {
+  const t = (k: Parameters<typeof traduzir>[1]) => traduzir(idioma, k);
   const doMenu = mostra(c, "menuPaginas") ? paginas.filter((p) => p.local === "Menu") : [];
   const vistos = new Set<string>();
   const unico = (l: Link_) => (vistos.has(l.href) ? false : (vistos.add(l.href), true));
@@ -65,32 +68,33 @@ export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina
     return [lista.length === 1 ? link(lista[0].href, lista[0].rotulo) : { tipo: "grupo", nome, itens: lista }];
   };
   const institucional = [
-    ...(mostra(c, "menuSobre") ? [{ href: "/sobre", rotulo: "Como funciona o 181" }] : []),
+    ...(mostra(c, "menuSobre") ? [{ href: "/sobre", rotulo: t("menu.sobre") }] : []),
     ...doMenu.filter((p) => !p.submenu).map((p) => ({ href: `/paginas/${p.slug}`, rotulo: p.titulo })),
     ...agrupadas,
   ];
   return [
-    ...fixo(c, "menuInicio", "/", "Início"),
-    ...fixo(c, "menuProcurados", "/procurados", "Procurados"),
-    ...fixo(c, "menuDesaparecidos", "/desaparecidos", "Desaparecidos"),
-    ...(mostra(c, "menuBaralhos") ? grupo("Baralhos", baralhos.map((b) => ({ href: `/baralho/${b.slug}`, rotulo: b.nome }))) : []),
-    ...fixo(c, "menuRecompensas", "/recompensas", "Recompensas"),
-    ...fixo(c, "menuNoticias", "/noticias", "Notícias"),
-    ...grupo("Institucional", institucional),
+    ...fixo(c, "menuInicio", "/", t("menu.inicio")),
+    ...fixo(c, "menuProcurados", "/procurados", t("menu.procurados")),
+    ...fixo(c, "menuDesaparecidos", "/desaparecidos", t("menu.desaparecidos")),
+    ...(mostra(c, "menuBaralhos") ? grupo(t("menu.baralhos"), baralhos.map((b) => ({ href: `/baralho/${b.slug}`, rotulo: b.nome }))) : []),
+    ...fixo(c, "menuRecompensas", "/recompensas", t("menu.recompensas")),
+    ...fixo(c, "menuNoticias", "/noticias", t("menu.noticias")),
+    ...grupo(t("menu.institucional"), institucional),
     // RESTRITO (dono, 26/11/2026): o /admin do site e a CENTRAL DE DENÚNCIAS (portal181.com.br/central — página do site, login =
     // usuários do DD360; components/central)
-    { tipo: "grupo", nome: "Restrito", itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central", rotulo: "Central" }] },
+    { tipo: "grupo", nome: t("menu.restrito"), itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central", rotulo: "Central" }] },
   ];
 }
 
 // Baralhos e páginas: SSR (vêm do layout) e depois ao vivo.
 export function useMenu(baralhosIniciais: Baralho[], paginasIniciais: Pagina[]) {
   const c = useConfiguracao();
+  const { idioma } = useIdioma();
   const [baralhos, setBaralhos] = useState(baralhosIniciais);
   const [paginas, setPaginas] = useState(paginasIniciais);
   useEffect(() => subscribeBaralhosAtivos(setBaralhos), []);
   useEffect(() => subscribePaginasPublicadas(setPaginas), []);
-  return { itens: montarMenu(c, baralhos, paginas), paginas };
+  return { itens: montarMenu(c, baralhos, paginas, idioma), paginas };
 }
 
 // Item da página atual: "/" só na Home; os demais também nas rotas filhas.
@@ -98,6 +102,7 @@ const ehAtual = (href: string, rota: string) => (href === "/" ? rota === "/" : r
 
 export default function Header({ baralhosIniciais, paginasIniciais }: { baralhosIniciais: Baralho[]; paginasIniciais: Pagina[] }) {
   const c = useConfiguracao();
+  const { t } = useIdioma();
   const { itens } = useMenu(baralhosIniciais, paginasIniciais);
   const rota = usePathname() || "/";
   const [aberto, setAberto] = useState(false);
@@ -127,15 +132,15 @@ export default function Header({ baralhosIniciais, paginasIniciais }: { baralhos
               </div>
             </div>
           ))}
-          <Link href="/acompanhar" className="btn btn-outline so-mobile" onClick={fechar}>Acompanhar denúncia</Link>
-          {denunciar && <Link href="/denuncie" className="btn btn-red so-mobile" onClick={fechar}><Send size={18} /> Fazer denúncia</Link>}
+          <Link href="/acompanhar" className="btn btn-outline so-mobile" onClick={fechar}>{t("menu.acompanhar")}</Link>
+          {denunciar && <Link href="/denuncie" className="btn btn-red so-mobile" onClick={fechar}><Send size={18} /> {t("menu.fazerDenuncia")}</Link>}
         </nav>
         <BotaoTema />
         <div className="nav-actions">
-          <Link className="busca" href="/busca" aria-label="Buscar no site"><Search size={19} /></Link>
-          {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={17} /> Denunciar</Link>}
+          <Link className="busca" href="/busca" aria-label={t("menu.buscar")}><Search size={19} /></Link>
+          {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={17} /> {t("menu.denunciar")}</Link>}
         </div>
-        <button className="menu-btn" type="button" onClick={() => setAberto((v) => !v)} aria-label={aberto ? "Fechar menu" : "Abrir menu"} aria-expanded={aberto}>
+        <button className="menu-btn" type="button" onClick={() => setAberto((v) => !v)} aria-label={aberto ? t("menu.fechar") : t("menu.abrir")} aria-expanded={aberto}>
           {aberto ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>

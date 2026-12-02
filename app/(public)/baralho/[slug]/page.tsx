@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import { buscarBaralhoPorSlug, listarBaralhosAtivos } from "@/lib/data";
+import { buscarBaralhoPorSlug } from "@/lib/data";
 import BaralhoConteudo from "@/components/baralho/BaralhoConteudo";
 
-// Pré-renderiza os baralhos conhecidos; um baralho novo renderiza sob
-// demanda na primeira visita (servidor Node, sem export estático).
-export async function generateStaticParams() {
-  const baralhos = await listarBaralhosAtivos();
-  return baralhos.map((b) => ({ slug: b.slug }));
-}
+// dinâmica: a página sai no idioma do visitante (cookie idioma-site — lib/i18n.ts); HTML fixo ficaria sempre em português
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

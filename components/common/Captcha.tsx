@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import { useIdioma } from "@/components/public/Idioma";
 
 export interface CaptchaHandle {
   /** Gera uma conta nova (chame depois de uma tentativa, certa ou errada). */
@@ -19,6 +20,7 @@ interface CaptchaProps {
 // e é reutilizável em qualquer formulário público do site (denúncia,
 // acompanhar protocolo).
 const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(function Captcha({ onChange, className }, ref) {
+  const { t } = useIdioma();
   const [a, setA] = useState(0);
   const [b, setB] = useState(0);
   const [resposta, setResposta] = useState("");
@@ -39,15 +41,13 @@ const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(function Captcha({ onCha
 
   return (
     <div className={className ?? "field"}>
-      <label>
-        Quanto é {a} + {b}?
-      </label>
+      <label>{t("captcha.rotulo", { a, b })}</label>
       <input
         type="number"
         inputMode="numeric"
         value={resposta}
         onChange={(e) => setResposta(e.target.value)}
-        placeholder="Digite o resultado"
+        placeholder={t("captcha.ph")}
       />
     </div>
   );

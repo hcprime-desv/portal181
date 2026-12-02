@@ -6,6 +6,7 @@ import { HomeCompacto, HomeImpacto, HomeInstitucional } from "@/components/home/
 import { HomeDividida, HomeJornal, HomeLateral, HomeMosaico } from "@/components/home/LayoutsTela";
 import { HomeGuiada } from "@/components/home/LayoutGuiada";
 import { layoutDe } from "@/lib/layoutsHome";
+import { tradutor } from "@/lib/i18nServidor";
 
 export const revalidate = 300;
 
@@ -23,15 +24,15 @@ function BotaoGrande({ href, linha1, linha2, icone, classe }: { href: string; li
 }
 
 const PASSOS = [
-  { titulo: "Denuncie", texto: "Pelo site, pelo chat ou ligando 181. Você não precisa se identificar." },
-  { titulo: "Guarde o protocolo", texto: "Você recebe o número do protocolo e um código de segurança." },
-  { titulo: "Acompanhe", texto: "Consulte o andamento quando quiser e envie novas informações." },
-  { titulo: "Resultados", texto: "A informação chega aos órgãos responsáveis e ajuda a salvar vidas." },
-];
+  { titulo: "cl.passo1", texto: "cl.passo1Txt" },
+  { titulo: "cl.passo2", texto: "cl.passo2Txt" },
+  { titulo: "cl.passo3", texto: "cl.passo3Txt" },
+  { titulo: "cl.passo4", texto: "cl.passo4Txt" },
+] as const;
 
 // LAYOUT da página inicial (lib/layoutsHome.ts): o do /admin → Modelos e fontes (sem build) ou ?layout= (pré-visualização).
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ layout?: string; modelo?: string }> }) {
-  const [noticias, baralhos, configuracao, sp] = await Promise.all([listarNoticias(), listarBaralhosAtivos(), listarConfiguracao(), searchParams]);
+  const [noticias, baralhos, configuracao, sp, t] = await Promise.all([listarNoticias(), listarBaralhosAtivos(), listarConfiguracao(), searchParams, tradutor()]);
   const banner = configuracao.imagemFundoUrl || BANNER_PADRAO;
   const modelo = layoutDe(sp?.layout || sp?.modelo || configuracao.layoutHome);
   if (modelo !== "classico") {
@@ -39,7 +40,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ? await Promise.all([listarProcurados(), listarDesaparecidos(), listarRecompensas()])
       : [[], [], []];
     const dados = { config: configuracao, banner, noticias, baralhos, procurados, desaparecidos, recompensas };
-    if (modelo === "guiada") return <HomeGuiada {...dados} naturezas={await listarNaturezasSite()} />;
+    if (modelo === "guiada") return <HomeGuiada {...dados} naturezas={await listarNaturezasSite()} idioma={t.idioma} />;
     if (modelo === "institucional") return <HomeInstitucional {...dados} />;
     if (modelo === "impacto") return <HomeImpacto {...dados} />;
     if (modelo === "lateral") return <HomeLateral {...dados} />;
@@ -55,23 +56,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="hero-bg" style={{ ["--banner" as any]: `url('${banner}')`, ["--banner-mobile" as any]: `url('${banner}')` }} />
         <div className="container hero-inner">
           <div className="hero-copy">
-            <div className="eyebrow">Canal seguro e sigiloso</div>
-            <h1>Viu? Sabe?<span className="vermelho">Denuncie.</span></h1>
-            <p>Sua informação pode fazer a diferença. Denuncie de forma anônima, segura e protegida.</p>
+            <div className="eyebrow">{t("home.selo")}</div>
+            <h1>{t("home.viuSabe")}<span className="vermelho">{t("home.denuncie")}</span></h1>
+            <p>{t("home.texto")}</p>
             <div className="hero-actions">
-              {denunciar && <BotaoGrande href="/denuncie" linha1="Fazer uma denúncia" linha2="anônima e segura" classe="btn-red" icone={<Send size={28} aria-hidden />} />}
-              <BotaoGrande href="/acompanhar" linha1="Acompanhar" linha2="o seu protocolo" classe="btn-outline-green" icone={<Search size={28} aria-hidden />} />
+              {denunciar && <BotaoGrande href="/denuncie" linha1={t("home.fazer")} linha2={t("home.fazerSub")} classe="btn-red" icone={<Send size={28} aria-hidden />} />}
+              <BotaoGrande href="/acompanhar" linha1={t("home.acompanhar")} linha2={t("home.acompanharSub")} classe="btn-outline-green" icone={<Search size={28} aria-hidden />} />
             </div>
             <div className="chips">
-              <a className="chip" href="tel:181"><span className="chip-ic"><Phone size={18} /></span>Ligue 181, é grátis</a>
-              <span className="chip"><span className="chip-ic"><Lock size={18} /></span>Sigilo garantido</span>
-              <span className="chip"><span className="chip-ic"><Clock size={18} /></span>24 horas</span>
+              <a className="chip" href="tel:181"><span className="chip-ic"><Phone size={18} /></span>{t("home.ligue")}</a>
+              <span className="chip"><span className="chip-ic"><Lock size={18} /></span>{t("home.sigilo")}</span>
+              <span className="chip"><span className="chip-ic"><Clock size={18} /></span>{t("home.24h")}</span>
             </div>
           </div>
           <div className="hero-numeros">
-            <div className="numero"><span className="numero-ic"><Eye size={22} /></span><div><strong>Anônimo</strong><span>Sua identidade é preservada.</span></div></div>
-            <div className="numero"><span className="numero-ic"><Shield size={22} /></span><div><strong>Seguro</strong><span>Seus dados são protegidos.</span></div></div>
-            <div className="numero"><span className="numero-ic"><CheckCircle2 size={22} /></span><div><strong>Efetivo</strong><span>Sua informação pode salvar vidas.</span></div></div>
+            <div className="numero"><span className="numero-ic"><Eye size={22} /></span><div><strong>{t("home.anonimo")}</strong><span>{t("home.anonimoTxt")}</span></div></div>
+            <div className="numero"><span className="numero-ic"><Shield size={22} /></span><div><strong>{t("home.seguro")}</strong><span>{t("home.seguroTxt")}</span></div></div>
+            <div className="numero"><span className="numero-ic"><CheckCircle2 size={22} /></span><div><strong>{t("home.efetivo")}</strong><span>{t("home.efetivoTxt")}</span></div></div>
           </div>
         </div>
         {configuracao.imagemFundoUrl && configuracao.imagemFundoCredito ? <small className="hero-credito">{configuracao.imagemFundoCredito}</small> : null}
@@ -83,13 +84,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="container">
           <div className="section-head">
             <div>
-              <div className="eyebrow">Como funciona</div>
-              <h2>Da sua informação <span className="destaque">ao resultado</span></h2>
+              <div className="eyebrow">{t("cl.comoFunciona")}</div>
+              <h2>{t("cl.daInfo")} <span className="destaque">{t("cl.aoResultado")}</span></h2>
             </div>
-            <p>O 181 é um canal de comunicação entre o cidadão e a segurança pública: rápido, sigiloso e sem identificação.</p>
+            <p>{t("cl.daInfoTxt")}</p>
           </div>
           <div className="flow">
-            {PASSOS.map((p) => <div className="step" key={p.titulo}><strong>{p.titulo}</strong><p>{p.texto}</p></div>)}
+            {PASSOS.map((p) => <div className="step" key={p.titulo}><strong>{t(p.titulo)}</strong><p>{t(p.texto)}</p></div>)}
           </div>
         </div>
       </section>
@@ -98,13 +99,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="container">
           <div className="cta">
             <div>
-              <div className="eyebrow">Disque Denúncia</div>
-              <h2>Viu algo suspeito? Conte para a gente.</h2>
-              <p>Não é preciso se identificar. Cada informação é analisada e encaminhada aos órgãos responsáveis.</p>
+              <div className="eyebrow">{t("pag.sobre.chamada")}</div>
+              <h2>{t("cl.ctaTitulo")}</h2>
+              <p>{t("cl.ctaTxt")}</p>
             </div>
             <div className="cta-acoes">
-              {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={18} /> Fazer denúncia</Link>}
-              <a href="tel:181" className="btn btn-outline"><Phone size={18} /> Ligar 181</a>
+              {denunciar && <Link href="/denuncie" className="btn btn-red"><Send size={18} /> {t("menu.fazerDenuncia")}</Link>}
+              <a href="tel:181" className="btn btn-outline"><Phone size={18} /> {t("rodape.ligar")}</a>
             </div>
           </div>
         </div>

@@ -6,6 +6,8 @@ import { listarConfiguracao } from "@/lib/data";
 import { botaoTemaDe, scriptTema, temaDe } from "@/lib/tema";
 import { fonteDe, scriptPreviaSite, visualDe } from "@/lib/modelosSite";
 import { catalogoCompleto } from "@/lib/modelosExtras";
+import { idiomaAtual } from "@/lib/i18nServidor";
+import { IDIOMAS } from "@/lib/i18n";
 
 // Mesmo padrão do site p2pcorp: títulos em Poppins, texto em Inter; tema
 // claro/escuro da Configuração do site (/admin) aplicado antes de pintar.
@@ -25,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [c, cat] = await Promise.all([listarConfiguracao(), catalogoCompleto()]);
+  const [c, cat, idioma] = await Promise.all([listarConfiguracao(), catalogoCompleto(), idiomaAtual()]);
   const tema = temaDe(c.tema);
   // VISUAL e FONTES do /admin → Modelos e fontes (lib/modelosSite.ts) — trocam sem build; ?visual= e ?fonte= na URL
   // pré-visualizam (scriptPreviaSite, depois dos links). O LAYOUT da página inicial é escolhido em app/(public)/page.tsx.
@@ -33,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const visual = visualDe(c.visualSite, cat.visuais);
   const fonte = fonteDe(c.fonteSite, cat.fontes);
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} data-tema={tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
+    <html lang={IDIOMAS.find((i) => i.id === idioma)?.html || "pt-BR"} className={`${titulo.variable} ${texto.variable}`} data-tema={tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema(tema, botaoTemaDe(c.temaBotao)) }} />
         {/* visual e fontes (salvos ou da prévia do /admin): o script ESCREVE os <link>/<style> — lib/modelosSite.ts */}
