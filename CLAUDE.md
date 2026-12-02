@@ -180,7 +180,7 @@ parte pública = chave no dicionário nas 3 línguas, nunca português solto. N�
 (`node scripts/traduzir-naturezas.js <chave> dados/DD360 --aplicar`, traduções em `scripts/dados/naturezas-dd360-traducoes.json`); a
 denúncia continua gravando o nome e o "quando" em PORTUGUÊS (a Central lê). Conteúdo do banco (notícias, avisos, procurados) e as
 perguntas próprias de cada natureza (`label_en/label_es`, ainda vazias) ficam no idioma em que foram cadastrados.
-Traduzidos: moldura (todos os layouts), rodapé, barra, cabeçalhos das páginas, Como funciona, busca, páginas iniciais Clássico e
-Denúncia guiada, formulário, confirmação, acompanhamento, captcha e o botão do chat. FALTA: as páginas iniciais Institucional,
-Impacto, Compacto, Menu lateral, Tela dividida, Mosaico e Jornal, os rótulos das listas (procurados, desaparecidos...) e o chatbot
-(bloco de idioma no Chatbot Builder — próxima etapa).
+Traduzidos: moldura e página inicial dos 9 layouts (as 7 de components/home/LayoutsHome|LayoutsTela com `em(idioma)` — texto
+local em linha `L("pt", "en", "es")`), rodapé, barra, cabeçalhos das páginas, Como funciona, busca, formulário, confirmação,
+acompanhamento, captcha e o botão do chat. Baralhos e páginas avulsas são DINÂMICOS (HTML fixo sairia sempre em português).
+FALTA: os rótulos das listas (procurados, desaparecidos, recompensas, baralho) e o chatbot (bloco de idioma no Chatbot Builder).

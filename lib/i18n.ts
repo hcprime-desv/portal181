@@ -284,3 +284,7 @@ export function traduzir(idioma: Idioma, chave: ChaveTexto, vars: Record<string,
 export function nomeNoIdioma(idioma: Idioma, pt: string, traducoes?: { en?: string; es?: string }): string {
   return idioma === "pt" ? pt : (traducoes?.[idioma] || pt);
 }
+
+/** Texto CURTO e local (páginas iniciais dos layouts): `const L = em(idioma); L("Procurados", "Wanted", "Buscados")`. Texto que se
+ *  repete em várias telas vai para o dicionário acima. */
+export const em = (idioma: Idioma = "pt") => (pt: string, en: string, es: string) => (idioma === "en" ? en : idioma === "es" ? es : pt);

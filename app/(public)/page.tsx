@@ -39,8 +39,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     const [procurados, desaparecidos, recompensas] = modelo !== "institucional" && modelo !== "compacto" && modelo !== "guiada"
       ? await Promise.all([listarProcurados(), listarDesaparecidos(), listarRecompensas()])
       : [[], [], []];
-    const dados = { config: configuracao, banner, noticias, baralhos, procurados, desaparecidos, recompensas };
-    if (modelo === "guiada") return <HomeGuiada {...dados} naturezas={await listarNaturezasSite()} idioma={t.idioma} />;
+    const dados = { config: configuracao, banner, noticias, baralhos, procurados, desaparecidos, recompensas, idioma: t.idioma };
+    if (modelo === "guiada") return <HomeGuiada {...dados} naturezas={await listarNaturezasSite()} />;
     if (modelo === "institucional") return <HomeInstitucional {...dados} />;
     if (modelo === "impacto") return <HomeImpacto {...dados} />;
     if (modelo === "lateral") return <HomeLateral {...dados} />;

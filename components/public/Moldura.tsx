@@ -60,10 +60,11 @@ const planos = (itens: ItemMenu[]) => itens.flatMap((g) => (g.tipo === "link" ? 
 
 function AvisoPrevia({ layout }: { layout: IdLayout }) {
   const nome = LAYOUTS_HOME.find((l) => l.id === layout)?.nome;
+  const { t } = useIdioma();
   return (
     <div className="ml-previa" role="status">
-      <Eye size={15} /> Pré-visualização: <b>{nome}</b>
-      <a href="/?previa=sair" title="Voltar ao layout salvo"><X size={14} /> Sair da prévia</a>
+      <Eye size={15} /> {t("ml.previa")} <b>{nome}</b>
+      <a href="/?previa=sair" title="Voltar ao layout salvo"><X size={14} /> {t("ml.sairPrevia")}</a>
     </div>
   );
 }
