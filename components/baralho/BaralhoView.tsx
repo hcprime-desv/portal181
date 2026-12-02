@@ -6,6 +6,11 @@ import { User } from "lucide-react";
 import type { Baralho, CartaBaralho } from "@/types/baralho";
 import NaipeIcon, { corNaipe } from "./NaipeIcon";
 import Lightbox from "@/components/public/Lightbox";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
+
+/** nome do naipe no idioma (o banco guarda em português: copas, espadas, ouros, paus) */
+const NAIPES: Record<string, [string, string]> = { copas: ["Hearts", "Corazones"], espadas: ["Spades", "Picas"], ouros: ["Diamonds", "Diamantes"], paus: ["Clubs", "Tréboles"] };
 
 export default function BaralhoView({
   baralho,
@@ -14,6 +19,9 @@ export default function BaralhoView({
   baralho: Baralho;
   cartas: CartaBaralho[];
 }) {
+  const { idioma } = useIdioma();
+  const L = em(idioma);
+  const nomeNaipe = (n: string) => { const pt = n.charAt(0).toUpperCase() + n.slice(1); const tr = NAIPES[n.toLowerCase()]; return tr ? L(pt, tr[0], tr[1]) : pt; };
   const [naipeAtivo, setNaipeAtivo] = useState<string | "todos">("todos");
   const [fotoAmpliada, setFotoAmpliada] = useState<{ src: string; alt: string } | null>(null);
 
@@ -29,7 +37,7 @@ export default function BaralhoView({
           data-active={naipeAtivo === "todos"}
           onClick={() => setNaipeAtivo("todos")}
         >
-          Todos ({cartas.length})
+          {L("Todos", "All", "Todos")} ({cartas.length})
         </button>
         {baralho.naipes.map((naipe) => (
           <button
@@ -40,13 +48,13 @@ export default function BaralhoView({
             onClick={() => setNaipeAtivo(naipe)}
           >
             <NaipeIcon naipe={naipe} />
-            {naipe.charAt(0).toUpperCase() + naipe.slice(1)}
+            {nomeNaipe(naipe)}
           </button>
         ))}
       </div>
 
       {cartasFiltradas.length === 0 && (
-        <p style={{ color: "var(--muted)" }}>Nenhuma carta cadastrada neste naipe ainda.</p>
+        <p style={{ color: "var(--muted)" }}>{L("Nenhuma carta cadastrada neste naipe ainda.", "No cards in this suit yet.", "Todavía no hay cartas en este palo.")}</p>
       )}
 
       <div className="cards-grid">
@@ -68,12 +76,12 @@ export default function BaralhoView({
                 <User size={36} color="#7688a0" />
               )}
             </div>
-            <span className="nome">{carta.nome ?? "Não identificado"}</span>
+            <span className="nome">{carta.nome ?? L("Não identificado", "Unidentified", "No identificado")}</span>
             <Link
               href={carta.procuradoId ? `/denuncie?procuradoId=${carta.procuradoId}` : "/denuncie"}
               className="playing-card-btn"
             >
-              Tenho uma informação
+              {L("Tenho uma informação", "I have information", "Tengo información")}
             </Link>
           </div>
         ))}

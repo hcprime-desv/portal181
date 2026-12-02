@@ -6,9 +6,12 @@ import { User } from "lucide-react";
 import { subscribeRecompensas } from "@/lib/data";
 import type { Recompensa } from "@/types/conteudo";
 import Lightbox from "./Lightbox";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
 
 // dadosIniciais vem do Server Component (SSR real) — ver ProcuradosLista.
 export default function RecompensasLista({ dadosIniciais }: { dadosIniciais: Recompensa[] }) {
+  const L = em(useIdioma().idioma);
   const [recompensas, setRecompensas] = useState<Recompensa[]>(dadosIniciais);
   const [fotoAmpliada, setFotoAmpliada] = useState<{ src: string; alt: string } | null>(null);
 
@@ -19,7 +22,7 @@ export default function RecompensasLista({ dadosIniciais }: { dadosIniciais: Rec
 
   return (
     <div className="reward-list">
-      {recompensas.length === 0 && <div className="notice">Nenhuma recompensa divulgada no momento.</div>}
+      {recompensas.length === 0 && <div className="notice">{L("Nenhuma recompensa divulgada no momento.", "No rewards announced at the moment.", "No hay recompensas divulgadas por el momento.")}</div>}
       {recompensas.map((r) => (
         <div className="reward" key={r.id}>
           <div className="photo">
@@ -41,7 +44,7 @@ export default function RecompensasLista({ dadosIniciais }: { dadosIniciais: Rec
           </div>
           <div className="reward-value">{r.valor}</div>
           <Link href="/denuncie" className="reward-btn">
-            Tenho uma informação
+            {L("Tenho uma informação", "I have information", "Tengo información")}
           </Link>
         </div>
       ))}

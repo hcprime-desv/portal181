@@ -1,6 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
 
 // Popup simples que mostra só a imagem em tamanho maior — usado nos cards
 // de Procurados/Desaparecidos (clicar na foto amplia). Fecha clicando fora
@@ -16,7 +18,7 @@ export default function Lightbox({
 }) {
   return (
     <div className="lightbox-overlay" onClick={onClose}>
-      <button type="button" className="lightbox-close" onClick={onClose} aria-label="Fechar">
+      <button type="button" className="lightbox-close" onClick={onClose} aria-label={em(useIdioma().idioma)("Fechar", "Close", "Cerrar")}>
         <X size={22} />
       </button>
       {/* eslint-disable-next-line @next/next/no-img-element */}

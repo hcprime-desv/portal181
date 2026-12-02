@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
 import Link from "next/link";
 import { resumoTextoPlano, type ResultadoBusca } from "@/lib/busca";
 
 type Aba = "noticias" | "procurados" | "desaparecidos" | "recompensas" | "paginas";
 
-const ABAS: { chave: Aba; label: string }[] = [
-  { chave: "noticias", label: "Notícias" },
-  { chave: "procurados", label: "Procurados" },
-  { chave: "desaparecidos", label: "Desaparecidos" },
-  { chave: "recompensas", label: "Recompensas" },
-  { chave: "paginas", label: "Páginas" },
+const ABAS: { chave: Aba; label: [string, string, string] }[] = [
+  { chave: "noticias", label: ["Notícias", "News", "Noticias"] },
+  { chave: "procurados", label: ["Procurados", "Wanted", "Buscados"] },
+  { chave: "desaparecidos", label: ["Desaparecidos", "Missing persons", "Desaparecidos"] },
+  { chave: "recompensas", label: ["Recompensas", "Rewards", "Recompensas"] },
+  { chave: "paginas", label: ["Páginas", "Pages", "Páginas"] },
 ];
 
 // Nenhum destes tipos tem rota de detalhe própria (só Páginas tem
@@ -21,6 +23,7 @@ const ABAS: { chave: Aba; label: string }[] = [
 // inteira, não pro item específico. Gap conhecido, mesmo espírito do que
 // já está documentado em CLAUDE.md sobre outras lacunas do site.
 export default function BuscaResultados({ query, resultados }: { query: string; resultados: ResultadoBusca }) {
+  const L = em(useIdioma().idioma);
   const contagens: Record<Aba, number> = {
     noticias: resultados.noticias.length,
     procurados: resultados.procurados.length,
@@ -33,15 +36,17 @@ export default function BuscaResultados({ query, resultados }: { query: string; 
   const [abaAtiva, setAbaAtiva] = useState<Aba>(primeiraComResultado);
 
   if (!query) {
-    return <p style={{ color: "var(--muted)" }}>Digite um termo no campo de busca para ver os resultados.</p>;
+    return <p style={{ color: "var(--muted)" }}>{L("Digite um termo no campo de busca para ver os resultados.", "Type a term in the search box to see results.", "Escriba un término en el campo de búsqueda para ver los resultados.")}</p>;
   }
 
   return (
     <div>
       <p style={{ color: "var(--muted)", marginBottom: 18 }}>
         {totalGeral > 0
-          ? `${totalGeral} resultado${totalGeral > 1 ? "s" : ""} encontrado${totalGeral > 1 ? "s" : ""} para "${query}"`
-          : `Nada encontrado para "${query}".`}
+          ? L(`${totalGeral} resultado${totalGeral > 1 ? "s" : ""} encontrado${totalGeral > 1 ? "s" : ""} para "${query}"`,
+              `${totalGeral} result${totalGeral > 1 ? "s" : ""} found for "${query}"`,
+              `${totalGeral} resultado${totalGeral > 1 ? "s" : ""} encontrado${totalGeral > 1 ? "s" : ""} para "${query}"`)
+          : L(`Nada encontrado para "${query}".`, `Nothing found for "${query}".`, `No se encontró nada para "${query}".`)}
       </p>
 
       {totalGeral > 0 && (
@@ -55,7 +60,7 @@ export default function BuscaResultados({ query, resultados }: { query: string; 
                 onClick={() => setAbaAtiva(a.chave)}
                 disabled={contagens[a.chave] === 0}
               >
-                {a.label} ({contagens[a.chave]})
+                {L(...a.label)} ({contagens[a.chave]})
               </button>
             ))}
           </div>

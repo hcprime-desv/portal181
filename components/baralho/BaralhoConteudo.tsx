@@ -5,6 +5,8 @@ import { subscribeBaralhoPorSlug, subscribeCartasBaralho } from "@/lib/data";
 import type { Baralho, CartaBaralho } from "@/types/baralho";
 import BaralhoView from "./BaralhoView";
 import Pagina from "@/components/public/CabecalhoPagina";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
 
 // Listener em tempo real (onSnapshot), mesmo depois do shell estático já
 // ter sido gerado em build (ver generateStaticParams em
@@ -13,6 +15,7 @@ import Pagina from "@/components/public/CabecalhoPagina";
 // recarregar a página. Só a EXISTÊNCIA do baralho (nome/slug, pra virar
 // uma rota estática nova) depende de rebuild.
 export default function BaralhoConteudo({ slug }: { slug: string }) {
+  const L = em(useIdioma().idioma);
   const [baralho, setBaralho] = useState<Baralho | null | undefined>(undefined);
   const [cartas, setCartas] = useState<CartaBaralho[]>([]);
 
@@ -31,15 +34,15 @@ export default function BaralhoConteudo({ slug }: { slug: string }) {
   }, [baralho?.id]);
 
   if (baralho === undefined) {
-    return <div className="container vazio">Carregando...</div>;
+    return <div className="container vazio">{L("Carregando...", "Loading...", "Cargando...")}</div>;
   }
 
   if (baralho === null) {
-    return <div className="container vazio">Baralho não encontrado.</div>;
+    return <div className="container vazio">{L("Baralho não encontrado.", "Card deck not found.", "Baraja no encontrada.")}</div>;
   }
 
   return (
-    <Pagina secao="baralho" chamada="Baralho" titulo={baralho.nome} resumo="Ajude a localizar. Sua informação pode fazer a diferença.">
+    <Pagina secao="baralho" chamada={L("Baralho", "Card deck", "Baraja")} titulo={baralho.nome} resumo={L("Ajude a localizar. Sua informação pode fazer a diferença.", "Help locate them. Your information can make a difference.", "Ayude a localizar. Su información puede marcar la diferencia.")}>
       <BaralhoView baralho={baralho} cartas={cartas} />
     </Pagina>
   );

@@ -6,9 +6,12 @@ import { User } from "lucide-react";
 import { subscribeDesaparecidos } from "@/lib/data";
 import type { Desaparecido } from "@/types/conteudo";
 import Lightbox from "./Lightbox";
+import { useIdioma } from "@/components/public/Idioma";
+import { em } from "@/lib/i18n";
 
 // dadosIniciais vem do Server Component (SSR real) — ver ProcuradosLista.
 export default function DesaparecidosLista({ dadosIniciais }: { dadosIniciais: Desaparecido[] }) {
+  const L = em(useIdioma().idioma);
   const [desaparecidos, setDesaparecidos] = useState<Desaparecido[]>(dadosIniciais);
   const [fotoAmpliada, setFotoAmpliada] = useState<{ src: string; alt: string } | null>(null);
 
@@ -20,7 +23,7 @@ export default function DesaparecidosLista({ dadosIniciais }: { dadosIniciais: D
   return (
     <>
       {desaparecidos.length === 0 && (
-        <div className="notice">Nenhum registro no momento.</div>
+        <div className="notice">{L("Nenhum registro no momento.", "No records at the moment.", "No hay registros por el momento.")}</div>
       )}
       <div className="people-grid">
         {desaparecidos.map((p) => (
@@ -41,11 +44,11 @@ export default function DesaparecidosLista({ dadosIniciais }: { dadosIniciais: D
             <div className="person-info">
               <strong>{p.nome}</strong>
               <p>
-                {p.idade ? `${p.idade} anos · ` : ""}
-                Desaparecido(a) em {p.dataDesaparecimento ?? "data não informada"}
+                {p.idade ? `${p.idade} ${L("anos", "years old", "años")} · ` : ""}
+                {L("Desaparecido(a) em", "Missing since", "Desaparecido(a) el")} {p.dataDesaparecimento ?? L("data não informada", "date not provided", "fecha no informada")}
               </p>
               <Link href={`/denuncie?desaparecidoId=${p.id}`} className="btn btn-white">
-                Tenho uma informação
+                {L("Tenho uma informação", "I have information", "Tengo información")}
               </Link>
             </div>
           </div>
