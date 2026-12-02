@@ -12,6 +12,7 @@ export const LAYOUTS_HOME = [
   { id: "dividida", nome: "Tela dividida", imagem: "/modelos/layouts/dividida.jpg", descricao: "Metade da tela fixa com a imagem e a chamada para denunciar; na outra metade, o menu, os atalhos, procurados e notícias." },
   { id: "mosaico", nome: "Mosaico", imagem: "/modelos/layouts/mosaico.jpg", descricao: "Sem banner: blocos de tamanhos diferentes (denúncia, 181, procurado, números, notícia, desaparecido, baralho)." },
   { id: "jornal", nome: "Jornal", imagem: "/modelos/layouts/jornal.jpg", descricao: "Capa de portal de notícias: data, nome do órgão como título de jornal, manchete, colunas e uma coluna lateral com denúncia e procurados." },
+  { id: "guiada", nome: "Denúncia guiada", imagem: "/modelos/layouts/guiada.jpg", descricao: "A denúncia logo na primeira tela: busca “O que você quer denunciar?”, o assistente acenando, os tipos de crime por grupo, acompanhamento na página e acessibilidade em destaque." },
   { id: "compacto", nome: "Compacto", imagem: "/modelos/layouts/compacto.jpg", descricao: "Direto e pensado para o celular: botões grandes, atalhos em lista e as últimas notícias." },
 ] as const;
 

@@ -1,31 +1,58 @@
+"use client";
+// CONFIRMAÇÃO DA DENÚNCIA (dono, 02/12/2026 — proposta de modernização): o protocolo com "Copiar" e a orientação de guardar em local
+// seguro. Duas versões: a NORMAL (assistente comemorando, "Obrigado por ajudar") e a dos TEMAS SENSÍVEIS (violência contra a mulher,
+// criança, sexual, homicídio… — lib/acolhimento.ts#ehTemaSensivel): SEM comemoração, assistente acolhedor, "Você fez a coisa certa",
+// os CANAIS DE APOIO (Configuração) e o "Sair rápido". O protocolo do site já tem os 3 dígitos sorteados no fim (lib/protocolo.ts):
+// é ele que protege o acompanhamento — não há "código secreto" separado.
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { useConfiguracao } from "@/components/public/AoVivo";
+import SairRapido from "@/components/public/SairRapido";
+import { assistente, canaisApoio } from "@/lib/acolhimento";
 
-export default function ConfirmacaoDenuncia({
-  protocolo,
-  onNovaDenuncia,
-}: {
-  protocolo: string;
-  onNovaDenuncia: () => void;
-}) {
+function Copiar({ texto }: { texto: string }) {
+  const [ok, setOk] = useState(false);
   return (
-    <div className="panel" style={{ maxWidth: 720, margin: "auto", textAlign: "center" }}>
-      <div className="panel-body" style={{ padding: 55 }}>
-        <CheckCircle2 size={70} color="var(--green)" style={{ margin: "0 auto" }} />
-        <h2>Denúncia registrada com sucesso!</h2>
-        <h3 style={{ color: "var(--navy)" }}>Protocolo: {protocolo}</h3>
-        <p style={{ color: "var(--muted)" }}>
-          Guarde o protocolo para acompanhar sua denúncia. Nenhum dado de identificação pessoal é
-          obrigatório.
-        </p>
-        <div className="actions" style={{ justifyContent: "center" }}>
-          <Link href="/acompanhar" className="btn btn-blue">
-            Acompanhar denúncia
-          </Link>
-          <button type="button" className="btn btn-outline" onClick={onNovaDenuncia}>
-            Nova denúncia
-          </button>
+    <button type="button" className="btn btn-outline dz-copiar" onClick={async () => { try { await navigator.clipboard.writeText(texto); setOk(true); setTimeout(() => setOk(false), 2500); } catch { /* */ } }}>
+      {ok ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}
+    </button>
+  );
+}
+
+export default function ConfirmacaoDenuncia({ protocolo, sensivel = false, onNovaDenuncia }: { protocolo: string; sensivel?: boolean; onNovaDenuncia: () => void }) {
+  const c = useConfiguracao();
+  const a = assistente(c);
+  const canais = sensivel ? canaisApoio(c) : [];
+  return (
+    <div className={`dz-confirma${sensivel ? " sensivel" : ""}`}>
+      {sensivel && <div className="dz-confirma-sair"><SairRapido /></div>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="dz-mascote" src={sensivel ? a.acolhedor : a.comemorando} alt={a.nome} />
+      <h2>{sensivel ? "Recebemos sua denúncia" : "Denúncia enviada!"}</h2>
+      <p className="dz-confirma-txt">
+        {sensivel
+          ? <>Você fez a coisa certa. Sua denúncia é anônima e será tratada <b>com cuidado</b> pela nossa equipe.</>
+          : <>Obrigado por ajudar. Sua denúncia é <b>anônima</b> e já está com a nossa equipe.</>}
+      </p>
+      <div className="dz-protocolo">
+        <div><small>Protocolo</small><b>{protocolo}</b></div>
+        <Copiar texto={protocolo} />
+      </div>
+      <div className="dz-guarde">
+        <b>Guarde em local seguro.</b> Sem o protocolo não é possível acompanhar a denúncia. Se alguém usa o mesmo celular, anote em
+        papel e apague o print.
+      </div>
+      {canais.length > 0 && (
+        <div className="dz-apoio">
+          <b>Precisa de apoio? Você não está só.</b>
+          <ul>{canais.map((x) => <li key={x.numero}><a href={`tel:${x.numero.replace(/\D/g, "")}`}>{x.numero}</a> · {x.texto}</li>)}</ul>
         </div>
+      )}
+      <div className="dz-confirma-acoes">
+        <Link href={`/acompanhar?protocolo=${encodeURIComponent(protocolo)}`} className="btn btn-red">Acompanhar esta denúncia</Link>
+        <Link href="/" className="btn btn-outline">Voltar ao início</Link>
+        <button type="button" className="btn btn-outline" onClick={onNovaDenuncia}>Fazer outra denúncia</button>
       </div>
     </div>
   );

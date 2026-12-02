@@ -116,6 +116,8 @@ export interface Configuracao {
   telefone?: string;
   email?: string;
   logoUrl?: string;
+  /** logo para fundo ESCURO (tema escuro e rodapé); sem ele, o logo normal vira branco por filtro */
+  logoBrancoUrl?: string;
   textoRodape?: string;
   imagemFundoUrl?: string;
   /** Autor/licença da foto de fundo (fotos de licença livre exigem o crédito). */
@@ -128,6 +130,18 @@ export interface Configuracao {
   visualSite?: string;   // lib/modelosSite.ts (modelos do Builder360)
   fonteSite?: string;    // "" = as do visual
   temaBotao?: boolean;
+  // ── acessibilidade, segurança de quem denuncia e o ASSISTENTE (dono, 02/12/2026 — proposta de modernização: lib/acolhimento.ts)
+  acessibilidade?: boolean;     // barra A+/A−/alto contraste/Libras (padrão: ligada)
+  vlibras?: boolean;            // botão Libras (VLibras do gov.br, carregado só no clique)
+  avisoEmergencia?: string;     // faixa fixa "Emergência agora? Ligue 190..." ("" = sem faixa)
+  sairRapidoUrl?: string;       // página neutra do "Sair rápido"
+  canaisApoio?: string;         // "180 | Central de Atendimento à Mulher" — um por linha (confirmação dos temas sensíveis)
+  termosSensiveis?: string;     // palavras da natureza/classe que marcam tema sensível — uma por linha
+  assistenteNome?: string;      // nome do assistente do chat (o "mascote")
+  assistenteAcenando?: string;  // imagens do mascote: saudação
+  assistentePensando?: string;  //   sugerindo o tipo de crime
+  assistenteComemorando?: string; // denúncia enviada
+  assistenteAcolhedor?: string; //   temas sensíveis
   /** cor das letras no modo escuro (hex); padrão azul-claro #bcd8ff */
   corTextoEscuro?: string;
   menuInicio?: boolean;

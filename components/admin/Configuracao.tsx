@@ -7,12 +7,12 @@ import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { getDocOnce, salvarAlteracao } from "@/lib/firebase/gen";
 import { registrarAuditoria } from "@/lib/admin/sessao";
-import { CAMPOS_CONFIGURACAO, MENU_SITE, PERMISSOES } from "@/lib/admin/portal181";
+import { CAMPOS_ACOLHIMENTO, CAMPOS_CONFIGURACAO, MENU_SITE, PERMISSOES } from "@/lib/admin/portal181";
 import { CampoForm, validar, valoresIniciais } from "./Campos";
 import { renovarSite } from "@/app/admin/acoes";
 import { Protegido, useAdmin, useTituloAdmin } from "./AdminShell";
 
-const TODOS = [...CAMPOS_CONFIGURACAO, ...MENU_SITE];
+const TODOS = [...CAMPOS_CONFIGURACAO, ...CAMPOS_ACOLHIMENTO, ...MENU_SITE];
 
 function Formulario() {
   const { sessao, avisar } = useAdmin();
@@ -54,6 +54,13 @@ function Formulario() {
         <div className="adm-titulo-form"><h2>Identidade, contato e aparência</h2></div>
         <div className="grade-form">
           {CAMPOS_CONFIGURACAO.map((c) => <CampoForm key={c.nome} campo={c} valor={v[c.nome]} mudar={mudar(c.nome)} />)}
+        </div>
+      </div>
+      <div className="card">
+        <div className="adm-titulo-form"><h2>Acessibilidade, segurança e assistente</h2></div>
+        <p className="texto-mut" style={{ marginTop: -8 }}>Barra de acessibilidade, aviso de emergência, “Sair rápido”, a confirmação acolhedora dos temas sensíveis e o personagem do chat.</p>
+        <div className="grade-form">
+          {CAMPOS_ACOLHIMENTO.map((c) => <CampoForm key={c.nome} campo={c} valor={v[c.nome]} mudar={mudar(c.nome)} />)}
         </div>
       </div>
       <div className="card">

@@ -28,7 +28,11 @@ export async function registrarDenuncia(input: DenunciaInput): Promise<{ protoco
 
   const protocolo = gerarProtocolo();
   const agora = Date.now();
-  const natureza = { natureza: input.natureza, ...(input.procuradoId ? { procuradoId: input.procuradoId } : {}), ...(input.desaparecidoId ? { desaparecidoId: input.desaparecidoId } : {}) };
+  const campos = Object.fromEntries(Object.entries(input.campos ?? {}).filter(([, v]) => String(v ?? "").trim()).map(([k, v]) => [k, String(v).trim()]));
+  const natureza = {
+    natureza: input.natureza, ...campos, ...(input.quando ? { quando: input.quando } : {}),
+    ...(input.procuradoId ? { procuradoId: input.procuradoId } : {}), ...(input.desaparecidoId ? { desaparecidoId: input.desaparecidoId } : {}),
+  };
   const local = {
     municipio: input.municipio ?? "", bairro: input.bairro ?? "", logradouro: input.endereco ?? "",
     ...(Number.isFinite(input.latitude) && Number.isFinite(input.longitude) ? { latitude: input.latitude, longitude: input.longitude } : {}),

@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import ChatMotor from "./ChatMotor";
 import { motorChat } from "@/lib/chatMotor";
+import { useConfiguracao } from "@/components/public/AoVivo";
+import SairRapido from "@/components/public/SairRapido";
+import { EVENTO_ABRIR_ASSISTENTE, assistente } from "@/lib/acolhimento";
 import styles from "./ChatWidget.module.css";
 
 export interface ChatWidgetProps {
@@ -40,6 +43,16 @@ export default function ChatWidget({
   const [pronto, setPronto] = useState(false);
   useEffect(() => setPronto(true), []);
   void assuntoPadrao;
+  // ASSISTENTE (dono, 02/12/2026 — proposta de modernização): o chat ganha o nome e a imagem do personagem da Configuração
+  // (lib/acolhimento.ts) e abre pelos botões "Converse com o assistente" das páginas (evento EVENTO_ABRIR_ASSISTENTE).
+  const c = useConfiguracao();
+  const a = assistente(c);
+  useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener(EVENTO_ABRIR_ASSISTENTE, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_ASSISTENTE, abrir);
+  }, []);
+  const nome = nomeAtendente === "Central de Atendimento" ? a.nome : nomeAtendente; // o padrão vira o nome do assistente
 
   if (!pronto) return null;
 
@@ -48,8 +61,9 @@ export default function ChatWidget({
       {aberto && (
         <div className={styles.celular}>
           {/* Mesmo MOTOR do WhatsApp (chatbot, blocos, fila e atendente), no desenho do celular e com a cor do site */}
+          <div className={styles.sair}><SairRapido /></div>
           <ChatMotor motor={motorChat} boasVindas={mensagemBoasVindas} corSite="var(--blue, #075fd7)"
-            celular={{ nome: nomeAtendente, avatar: avatarUrl, aoFechar: () => setAberto(false), altura: 620 }} />
+            celular={{ nome, avatar: avatarUrl || a.acenando, aoFechar: () => setAberto(false), altura: 620 }} />
         </div>
       )}
 
@@ -59,8 +73,12 @@ export default function ChatWidget({
         onClick={() => setAberto((v) => !v)}
         aria-label={aberto ? "Fechar chat" : "Abrir chat"}
       >
-        {!aberto && <span className={styles.balao}>{rotuloBotao}</span>}
-        {aberto ? <X size={24} /> : <MessageCircle size={24} />}
+        {!aberto && <span className={styles.balao}>{rotuloBotao === "Canal de Denúncias" ? `Converse com o ${a.nome}` : rotuloBotao}</span>}
+        {aberto ? <X size={24} /> : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={a.acenando} alt="" className={styles.avatarBotao} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+        )}
+        {!aberto && <MessageCircle size={24} className={styles.iconeReserva} />}
       </button>
     </div>
   );

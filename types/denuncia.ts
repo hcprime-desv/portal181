@@ -68,6 +68,9 @@ export interface DenunciaInput {
   anexos?: AnexoDenuncia[];
   procuradoId?: string;
   desaparecidoId?: string;
+  /** perguntas próprias da natureza (fields do DD360) e "quando aconteceu" → em `dados`, como faz a Central */
+  campos?: Record<string, string>;
+  quando?: string;
 }
 
 export interface DenunciaRegistro extends DenunciaInput {

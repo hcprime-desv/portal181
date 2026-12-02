@@ -38,6 +38,8 @@ export default function AcompanharForm() {
   const [carregando, setCarregando] = useState(false);
   const [complemento, setComplemento] = useState("");
   const [complementoEnviado, setComplementoEnviado] = useState(false);
+  // ?protocolo= (link da confirmação e do "Acompanhe sua denúncia" da página inicial) já vem preenchido
+  useEffect(() => { try { const p = new URLSearchParams(window.location.search).get("protocolo"); if (p) setProtocolo(p); } catch { /* */ } }, []);
 
   useEffect(() => {
     if (!protocoloConfirmado) return;

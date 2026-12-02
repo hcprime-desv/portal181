@@ -24,9 +24,10 @@ const LOGO_PADRAO_BRANCO = "/images/logo-portal181-branco.png";
 
 export function LogoMarca({ branco = false }: { branco?: boolean }) {
   const c = useConfiguracao();
-  const src = branco ? (c.logoUrl ? c.logoUrl : LOGO_PADRAO_BRANCO) : c.logoUrl || LOGO_PADRAO;
+  // fundo escuro: o logo próprio para fundo escuro (Configuração) > o logo normal pintado de branco por filtro > o padrão
+  const src = branco ? (c.logoBrancoUrl || c.logoUrl || LOGO_PADRAO_BRANCO) : c.logoUrl || LOGO_PADRAO;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={nomeDoSite(c)} className={branco && c.logoUrl ? "logo-clara" : undefined} />;
+  return <img src={src} alt={nomeDoSite(c)} className={branco && c.logoUrl && !c.logoBrancoUrl ? "logo-clara" : undefined} />;
 }
 
 // Logo do topo: a versão normal no tema claro e a de fundo escuro no escuro.

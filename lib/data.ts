@@ -146,6 +146,49 @@ export function subscribeNaturezas(callback: (dados: string[]) => void): Unsubsc
   }
 }
 
+// Naturezas COMPLETAS (dono, 02/12/2026 — proposta de modernização): nome, CLASSE (= o grupo do "O que você quer denunciar?") e as
+// perguntas próprias (`fields` do DD360, ex.: "Quantidade aproximada") que o formulário mostra na etapa "O que aconteceu".
+export type NaturezaSite = { id: string; nome: string; classe: string; campos: { nome: string; rotulo: string }[] };
+const paraNaturezaSite = (d: any): NaturezaSite => ({
+  id: String(d.id), nome: String(d.nome), classe: String(d.classe || "Outros crimes"),
+  campos: (Array.isArray(d.fields) ? d.fields : []).filter((f: any) => f && (f.name || f.id))
+    .map((f: any) => ({ nome: String(f.name || f.id), rotulo: String(f.label || f.name || f.id) })),
+});
+const NATUREZAS_SITE_MOCK: NaturezaSite[] = NATUREZAS.map((n, i) => ({ id: `n${i}`, nome: n, classe: "Outros crimes", campos: [] }));
+/** Uma por nome (a tabela do DD360 pode ter o mesmo nome repetido), em ordem alfabética. */
+function unicasPorNome(docs: any[]): NaturezaSite[] {
+  const vistas = new Map<string, NaturezaSite>();
+  for (const d of docs.filter((x: any) => x.status === "Ativo" && x.nome)) {
+    const n = paraNaturezaSite(d);
+    const ja = vistas.get(n.nome);
+    if (!ja || (ja.classe === "Outros crimes" && n.classe !== "Outros crimes") || ja.campos.length < n.campos.length) vistas.set(n.nome, n);
+  }
+  return [...vistas.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+export async function listarNaturezasSite(): Promise<NaturezaSite[]> {
+  const docs = await tentarFirestore(() => noDD.getAllOnce("natureza"), [] as any[]);
+  const lista = unicasPorNome(docs);
+  return lista.length ? lista : NATUREZAS_SITE_MOCK;
+}
+
+export function subscribeNaturezasSite(callback: (dados: NaturezaSite[]) => void): Unsubscribe {
+  try {
+    return noDD.getAll("natureza", (docs) => { const l = unicasPorNome(docs); callback(l.length ? l : NATUREZAS_SITE_MOCK); });
+  } catch {
+    callback(NATUREZAS_SITE_MOCK);
+    return () => {};
+  }
+}
+
+/** Grupos (classes) com as naturezas, na ordem alfabética; "Outros crimes" no fim. */
+export function gruposDeNaturezas(lista: NaturezaSite[]): { classe: string; naturezas: NaturezaSite[] }[] {
+  const g = new Map<string, NaturezaSite[]>();
+  for (const n of lista) g.set(n.classe, [...(g.get(n.classe) ?? []), n]);
+  return [...g.entries()].map(([classe, naturezas]) => ({ classe, naturezas }))
+    .sort((a, b) => (a.classe === "Outros crimes" ? 1 : b.classe === "Outros crimes" ? -1 : a.classe.localeCompare(b.classe, "pt-BR")));
+}
+
 // Só os baralhos ativos, na ordem configurada — usado tanto na navegação
 // (Header) quanto na Home. Se o tenant não configurou nenhum, volta vazio
 // de verdade em produção (o fallback só existe pra navegar o esqueleto).

@@ -4,6 +4,8 @@ const nextConfig = {
   // `.next/standalone`) — ver CLAUDE.md. Páginas de conteúdo saem com dado
   // real no HTML (SEO) e seguem ao vivo no navegador (onSnapshot).
   output: "standalone",
+  // NEXT_DIST_DIR=.next-build: build de conferência sem derrubar o `next dev` que usa a .next (Render: sem a variável = .next)
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   // Os tipos são conferidos pelo `pnpm typecheck` (tsconfig.typecheck.json,
   // que fixa o @types/react 19 deste site). A checagem do `next build` usa o

@@ -1,4 +1,5 @@
 import Moldura from "@/components/public/Moldura";
+import BarraAcessibilidade from "@/components/public/BarraAcessibilidade";
 import ChatWidget from "@/components/chat/ChatWidget";
 import AvisosClient from "@/components/public/AvisosClient";
 import AudienciaTracker from "@/components/public/AudienciaTracker";
@@ -20,6 +21,8 @@ export default async function PublicLayout({ children }: { children: React.React
   ]);
   return (
     <AoVivoProvider inicial={configuracao}>
+      {/* acessibilidade (A+/A−, alto contraste, Libras) e o aviso fixo de emergência — em todos os layouts */}
+      <ForaDaCentral><BarraAcessibilidade /></ForaDaCentral>
       {/* moldura do LAYOUT escolhido no /admin → Modelos e fontes (topo padrão, menu lateral, tela dividida, mosaico ou jornal) */}
       <Moldura baralhosIniciais={baralhos} paginasIniciais={paginas}>{children}</Moldura>
       <ForaDaCentral><AvisosClient avisosIniciais={avisos} /></ForaDaCentral>

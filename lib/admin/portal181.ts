@@ -272,6 +272,7 @@ export const CAMPOS_CONFIGURACAO: Campo[] = [
   { nome: "endereco", rotulo: "Endereço", tipo: "texto", largura: 2 },
   { nome: "textoRodape", rotulo: "Texto do rodapé", tipo: "textarea", largura: 3 },
   { nome: "logoUrl", rotulo: "Logo", tipo: "imagem", dica: "Sem logo, vale o do Portal 181." },
+  { nome: "logoBrancoUrl", rotulo: "Logo para fundo escuro", tipo: "imagem", dica: "Tema escuro e rodapé. Sem ele, o logo acima vira todo branco." },
   { nome: "imagemFundoUrl", rotulo: "Imagem de fundo (topo da Home)", tipo: "imagem", largura: 2, dica: "Sem imagem, vale o banner padrão." },
   { nome: "imagemFundoCredito", rotulo: "Crédito da imagem de fundo", tipo: "texto", largura: 2, dica: "Autor e licença da foto (ex.: Foto: Fulano, CC BY-SA 4.0). Aparece pequeno no canto do topo." },
   { nome: "corSecundaria", rotulo: "Cor principal (botões e links)", tipo: "cor", placeholder: "#075fd7" },
@@ -280,6 +281,21 @@ export const CAMPOS_CONFIGURACAO: Campo[] = [
   { nome: "tema", rotulo: "Tema do site", tipo: "select", padrao: "escuro", opcoes: [{ valor: "escuro", rotulo: "Escuro (padrão)" }, { valor: "claro", rotulo: "Claro" }, { valor: "automatico", rotulo: "Automático (segue o aparelho)" }] },
   { nome: "temaBotao", rotulo: "Mostrar botão claro/escuro no topo", tipo: "check", padrao: true },
   { nome: "corTextoEscuro", rotulo: "Cor das letras no modo escuro", tipo: "cor", placeholder: "#bcd8ff", dica: "Padrão: azul-claro (#bcd8ff). Títulos ficam um tom mais claro da mesma cor." },
+];
+
+// Acessibilidade, segurança de quem denuncia e o ASSISTENTE do chat (dono, 02/12/2026 — lib/acolhimento.ts tem os padrões).
+export const CAMPOS_ACOLHIMENTO: Campo[] = [
+  { nome: "acessibilidade", rotulo: "Barra de acessibilidade (A+, A−, alto contraste)", tipo: "check", padrao: true },
+  { nome: "vlibras", rotulo: "Botão Libras (VLibras do gov.br)", tipo: "check", padrao: true },
+  { nome: "avisoEmergencia", rotulo: "Aviso fixo de emergência", tipo: "texto", largura: 2, placeholder: "Emergência agora? Ligue 190 (Polícia) ou 193 (Bombeiros)", dica: "Aparece no alto de todas as páginas. Em branco, vale o padrão." },
+  { nome: "sairRapidoUrl", rotulo: "Página do “Sair rápido”", tipo: "texto", largura: 2, placeholder: "https://www.google.com.br/search?q=previsão+do+tempo", dica: "Para onde o botão Sair rápido leva (uma página neutra). Ele apaga o rascunho e não deixa voltar." },
+  { nome: "canaisApoio", rotulo: "Canais de apoio (temas sensíveis)", tipo: "textarea", largura: 3, placeholder: "180 | Central de Atendimento à Mulher\n100 | Crianças, idosos e direitos humanos\n190 | Emergência policial", dica: "Um por linha: número | para quê. Aparecem na confirmação das denúncias de temas sensíveis." },
+  { nome: "termosSensiveis", rotulo: "Temas sensíveis (palavras)", tipo: "textarea", largura: 3, placeholder: "mulher\ncriança\nadolescente\nsexual\nestupro\nhomicídio", dica: "Uma por linha. Se a natureza ou a classe tiver a palavra, a confirmação é acolhedora (sem comemoração) e mostra os canais de apoio." },
+  { nome: "assistenteNome", rotulo: "Nome do assistente do chat", tipo: "texto", placeholder: "Assistente 181", dica: "O personagem que conversa com quem quer denunciar." },
+  { nome: "assistenteAcenando", rotulo: "Assistente — acenando (saudação)", tipo: "imagem", dica: "Sem imagem, vale o mascote padrão." },
+  { nome: "assistentePensando", rotulo: "Assistente — pensando", tipo: "imagem" },
+  { nome: "assistenteComemorando", rotulo: "Assistente — comemorando (denúncia enviada)", tipo: "imagem" },
+  { nome: "assistenteAcolhedor", rotulo: "Assistente — acolhedor (temas sensíveis)", tipo: "imagem" },
 ];
 
 export const MENU_SITE: Campo[] = [

@@ -30,6 +30,12 @@ export interface WizardState {
   // aqui guarda o resultado (nome/tipo/tamanho/url), não só o nome.
   anexos: AnexoDenuncia[];
   enviandoAnexo: boolean;
+  /** classe (grupo) da natureza escolhida — tema sensível e o título do formulário */
+  classe: string;
+  /** perguntas próprias da natureza (fields do DD360) → gravadas em `dados` */
+  campos: Record<string, string>;
+  /** quando aconteceu (agora, hoje, últimos dias, mais tempo) */
+  quando: string;
 }
 
 export const WIZARD_INICIAL: WizardState = {
@@ -42,6 +48,13 @@ export const WIZARD_INICIAL: WizardState = {
   veiculos: [],
   anexos: [],
   enviandoAnexo: false,
+  classe: "",
+  campos: {},
+  quando: "",
 };
+
+/** As 4 ETAPAS do formulário (dono, 02/12/2026 — proposta de modernização: formulário curto, pensado para o celular). */
+export const ETAPAS = ["O que você quer denunciar", "Onde e quando", "O que aconteceu", "Provas e envio"] as const;
+export const OPCOES_QUANDO = ["Está acontecendo agora", "Hoje", "Nos últimos dias", "Há mais tempo"] as const;
 
 export const PASSOS = ["Tipo", "Relato", "Local", "Envolvidos", "Veículos", "Anexos", "Revisão"] as const;

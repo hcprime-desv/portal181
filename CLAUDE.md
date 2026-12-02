@@ -148,3 +148,24 @@ Modelos CARREGADOS sem build: o catálogo juntado (padrão + geral da P2P Corp +
 `lib/modelosExtras.ts` (servidor) e da rota `app/api/modelos` (para o /admin, o @font-face e os arquivos das fontes); "Carregar
 visual ou fonte" no /admin (`components/admin/FormModeloSite.tsx`). O `app/layout.tsx` aplica visual/fontes pelo
 `scriptPreviaSite(...)` (escreve os <link>/<style> no <head>). Esses arquivos também são cópias do kit (copiar-modelos-site.py).
+
+## Acolhimento de quem denuncia + layout "Denúncia guiada" (dono, 02/12/2026 — proposta de modernização do DD Bahia)
+Referência: `documentacao/modelos-site/Sugestao_Layout_Website_Disque_Denuncia_181.pdf` (versão WHITE-LABEL: nada da Bahia no código;
+o mascote DDzinho é da marca deles — aqui o ASSISTENTE é configurável). Regras e padrões em `lib/acolhimento.ts`; Configuração →
+"Acessibilidade, segurança e assistente" (`CAMPOS_ACOLHIMENTO`). Vale em TODOS os layouts:
+- `components/public/BarraAcessibilidade.tsx`: Ir para o conteúdo, A+/A−, alto contraste (`html[data-contraste=alto]`), Libras (VLibras do
+  gov.br carregado no clique) e o AVISO FIXO de emergência (`avisoEmergencia`; números de 3 dígitos viram tel:).
+- `components/public/SairRapido.tsx`: apaga o rascunho e troca a página pela neutra (`sairRapidoUrl`) sem deixar voltar.
+- FORMULÁRIO em 4 etapas (`components/denuncia/DenunciaWizard.tsx`; `ETAPAS` em types/wizard.ts): tipo (busca + GRUPOS = `classe` das
+  naturezas do DD360 — `listarNaturezasSite`/`gruposDeNaturezas` em lib/data.ts), onde e quando, o que aconteceu (relato até 4.000, as
+  perguntas `fields` da natureza → `dados`, envolvidos/veículos), provas e envio; barra de progresso, Sair rápido, RASCUNHO na aba
+  (`CHAVE_RASCUNHO`), FOTOS SEM METADADOS (`semMetadados`: redesenha no canvas). `/denuncie?natureza=` abre na etapa 2.
+- CONFIRMAÇÃO (`ConfirmacaoDenuncia.tsx`): protocolo com Copiar e "guarde em local seguro"; TEMA SENSÍVEL (`ehTemaSensivel`: palavras de
+  `termosSensiveis` na natureza/classe) = sem comemoração, assistente acolhedor, CANAIS DE APOIO (`canaisApoio`) e Sair rápido. O protocolo
+  já tem os 3 dígitos sorteados — não há "código secreto" separado. Prévia SÓ EM DEV: `/denuncie?previa=confirmacao|sensivel`.
+- ASSISTENTE = o chat do site (`ChatWidget`): nome e imagens do personagem (`assistente(c)`; padrão = coruja GENÉRICA gerada por IA com
+  o selo, `public/images/assistente/*.jpg`), Sair rápido, abre pelos botões "Converse com o assistente" (`abrirAssistente`). O fluxo da
+  conversa é o chatbot do DD360 (back-end cerbero360) — falta o bloco que sugere o tipo de crime pelo texto livre.
+- LAYOUT "Denúncia guiada" (9º, `components/home/LayoutGuiada.tsx` + `BuscaCrime.tsx`, estilos gd-* em app/modelos.css): busca "O que você
+  quer denunciar?", assistente, 3 passos, grupos, Outros crimes, Acompanhe (→ /acompanhar?protocolo=), baralhos/desaparecidos.
+Capturas em `documentacao/modelos-site/` (layout-guiada-*, denuncia-*).
