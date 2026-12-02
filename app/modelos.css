@@ -398,3 +398,7 @@ html[data-tema] .tema .hm-jor-denuncie .btn-outline { background: transparent; c
   .gd-passos, .gd-acompanhe { grid-template-columns: 1fr; } .gd-grupos { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) { .gd-grupos { grid-template-columns: 1fr; } .gd-busca-campo .btn { padding-left: 12px; padding-right: 12px; } }
+/* celular: o topo não pode passar da largura da tela (flex + width 100% + recuo, e a coluna crescendo até o texto da busca) */
+.gd-topo-in { box-sizing: border-box; }
+.gd-topo-in > * { min-width: 0; }
+@media (max-width: 1000px) { .gd-topo-in { grid-template-columns: minmax(0, 1fr); } .gd-topo { padding: 28px 0; } }
