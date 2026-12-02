@@ -50,7 +50,7 @@ export type Opcao = { valor: string; rotulo: string };
 export type Campo = {
   nome: string;
   rotulo: string;
-  tipo: "texto" | "textarea" | "markdown" | "numero" | "data" | "select" | "check" | "imagem" | "cor" | "lista" | "senha" | "email" | "permissoes";
+  tipo: "texto" | "textarea" | "markdown" | "numero" | "data" | "select" | "check" | "imagem" | "cor" | "lista" | "senha" | "email" | "permissoes" | "fundo" | "datahora";
   obrigatorio?: boolean;
   dica?: string;
   placeholder?: string;
@@ -207,8 +207,16 @@ export const CADASTROS: Cadastro[] = [
       { nome: "slug", rotulo: "Slug (endereço)", tipo: "texto", obrigatorio: true, placeholder: "perguntas-frequentes", dica: "Só letras minúsculas, números e hífen." },
       { nome: "local", rotulo: "Exibir em", tipo: "select", padrao: "Rodapé", opcoes: [{ valor: "Rodapé", rotulo: "Rodapé" }, { valor: "Menu", rotulo: "Menu" }] },
       { nome: "submenu", rotulo: "Submenu (opcional)", tipo: "texto", placeholder: "Material Divulgação", dica: "Só no Menu: páginas com o mesmo texto viram um grupo." },
+      { nome: "chamada", rotulo: "Chamada (texto pequeno acima do título)", tipo: "texto", placeholder: "Institucional", dica: "Opcional." },
+      { nome: "resumo", rotulo: "Resumo (abaixo do título)", tipo: "texto", largura: 2, dica: "Opcional." },
+      { nome: "fundo", rotulo: "Fundo do cabeçalho da página", tipo: "fundo", placeholder: "/images/secoes/paginas.jpg",
+        dica: "Padrão = o das páginas (Configuração do site → Páginas)." },
+      { nome: "campanha", rotulo: "Campanha: esta página ABRE o site no período abaixo", tipo: "check", largura: 3,
+        dica: "Ex.: Carnaval. Fora do período (ou desmarcado) o site abre a página de abertura (Configuração → Menu do site)." },
+      { nome: "campanhaDe", rotulo: "Campanha de", tipo: "datahora", dica: "Em branco = desde já." },
+      { nome: "campanhaAte", rotulo: "Campanha até", tipo: "datahora", dica: "Em branco = sem fim (até desmarcar)." },
       { nome: "conteudo", rotulo: "Conteúdo", tipo: "markdown", obrigatorio: true, largura: 3 },
-      { nome: "imagemUrl", rotulo: "Imagem (banner, opcional)", tipo: "imagem" },
+      { nome: "imagemUrl", rotulo: "Imagem dentro da página (opcional)", tipo: "imagem" },
       { nome: "linkUrl", rotulo: "Link (opcional)", tipo: "texto", placeholder: "https://... ou /noticias" },
       { nome: "linkTexto", rotulo: "Texto do botão", tipo: "texto", placeholder: "Saiba mais" },
     ],
@@ -273,8 +281,6 @@ export const CAMPOS_CONFIGURACAO: Campo[] = [
   { nome: "textoRodape", rotulo: "Texto do rodapé", tipo: "textarea", largura: 3 },
   { nome: "logoUrl", rotulo: "Logo", tipo: "imagem", dica: "Sem logo, vale o do Portal 181." },
   { nome: "logoBrancoUrl", rotulo: "Logo para fundo escuro", tipo: "imagem", dica: "Tema escuro e rodapé. Sem ele, o logo acima vira todo branco." },
-  { nome: "imagemFundoUrl", rotulo: "Imagem de fundo (topo da Home)", tipo: "imagem", largura: 2, dica: "Sem imagem, vale o banner padrão." },
-  { nome: "imagemFundoCredito", rotulo: "Crédito da imagem de fundo", tipo: "texto", largura: 2, dica: "Autor e licença da foto (ex.: Foto: Fulano, CC BY-SA 4.0). Aparece pequeno no canto do topo." },
   { nome: "corSecundaria", rotulo: "Cor principal (botões e links)", tipo: "cor", placeholder: "#075fd7" },
   { nome: "corDestaque", rotulo: "Cor de destaque", tipo: "cor", placeholder: "#07a958" },
   { nome: "corPrimaria", rotulo: "Cor escura (rodapé e menu do admin)", tipo: "cor", placeholder: "#0b1f45" },
@@ -284,6 +290,13 @@ export const CAMPOS_CONFIGURACAO: Campo[] = [
 ];
 
 // Acessibilidade, segurança de quem denuncia e o ASSISTENTE do chat (dono, 02/12/2026 — lib/acolhimento.ts tem os padrões).
+// FUNDO DO TOPO da página inicial (02/12/2026): imagem (com crédito), cor sólida ou degradê — vale nos 9 layouts. Substitui
+// "Imagem de fundo" + "Crédito" (quem já tinha imagem continua com ela: lib/paginasFixas.ts fundoDaHome).
+export const CAMPOS_TOPO: Campo[] = [
+  { nome: "fundoTopo", rotulo: "Fundo do topo (página inicial)", tipo: "fundo", placeholder: "/images/hero-bg.jpg",
+    dica: "Vale em todos os layouts. No topo da página inicial as letras são claras: prefira fotos e cores escuras." },
+];
+
 export const CAMPOS_ACOLHIMENTO: Campo[] = [
   { nome: "acessibilidade", rotulo: "Barra de acessibilidade (A+, A−, alto contraste)", tipo: "check", padrao: true },
   { nome: "vlibras", rotulo: "Botão Libras (VLibras do gov.br)", tipo: "check", padrao: true },

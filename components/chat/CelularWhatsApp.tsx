@@ -67,7 +67,7 @@ const coordenadas = (s: any) => {
 /** Corpo do aparelho (moldura escura com cantos arredondados). */
 export function MolduraCelular({ W, children, largura = 390, altura = 780 }: { W: PaletaWhatsapp; children: React.ReactNode; largura?: number; altura?: number }) {
   return (
-    <div style={{ width: `min(${largura}px, 96vw)`, height: `min(${altura}px, 90vh)`, border: `10px solid ${W.moldura}`, borderRadius: 34, overflow: "hidden", display: "flex", flexDirection: "column", background: W.fundo, boxShadow: `0 20px 60px ${W.sombra}`, margin: "0 auto", position: "relative" }}>
+    <div style={{ width: `min(${largura}px, 96vw)`, maxWidth: "100%", height: `min(${altura}px, 90vh)`, border: `10px solid ${W.moldura}`, borderRadius: 34, overflow: "hidden", display: "flex", flexDirection: "column", background: W.fundo, boxShadow: `0 20px 60px ${W.sombra}`, margin: "0 auto", position: "relative" }}>
       {children}
     </div>
   );

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, ChevronRight, FileSearch, Lock, Megaphone, Phone, ScanSearch, Search, Send, Spade, Trophy, UserSearch } from "lucide-react";
 import type { DadosHome } from "./LayoutsHome";
 import { em } from "@/lib/i18n";
+import { textosHome } from "@/lib/paginasFixas";
+import TituloDestaque from "@/components/home/TituloDestaque";
 
 const mostra = (v: boolean | undefined) => v !== false;
 
@@ -16,13 +18,14 @@ function Foto({ src, alt, className }: { src?: string; alt: string; className?: 
 // ═══ MENU LATERAL — painel de aplicativo ═══════════════════════════════════════════════════════════════════════════
 export function HomeLateral({ config: c, banner, procurados, desaparecidos, recompensas, noticias, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   return (
     <div className="hm-lat-conteudo">
-      <section className="hm-lat-boasvindas" style={{ ["--banner" as any]: `url('${banner}')` }}>
+      <section className="hm-lat-boasvindas" style={{ ["--banner" as any]: banner }}>
         <div>
-          <span className="hm-lat-selo"><Lock size={13} /> {L("Anônimo · Seguro · 24 horas", "Anonymous · Safe · 24 hours", "Anónimo · Seguro · 24 horas")}</span>
-          <h1>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")} <span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></h1>
-          <p>{L("Você não precisa se identificar. A informação chega aos órgãos responsáveis.", "You don't need to identify yourself. The information reaches the responsible agencies.", "No necesita identificarse. La información llega a los órganos responsables.")}</p>
+          <span className="hm-lat-selo"><Lock size={13} /> {H.chamada || L("Anônimo · Seguro · 24 horas", "Anonymous · Safe · 24 hours", "Anónimo · Seguro · 24 horas")}</span>
+          <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")} <span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></>}</h1>
+          <p>{H.resumo || L("Você não precisa se identificar. A informação chega aos órgãos responsáveis.", "You don't need to identify yourself. The information reaches the responsible agencies.", "No necesita identificarse. La información llega a los órganos responsables.")}</p>
           <div className="hm-lat-acoes">
             {mostra(c.menuDenuncie) && <Link href="/denuncie" className="btn btn-red"><Send size={17} /> {L("Fazer denúncia", "Make a report", "Hacer una denuncia")}</Link>}
             <Link href="/acompanhar" className="btn hm-btn-vidro"><Search size={17} /> {L("Acompanhar", "Track", "Seguir")}</Link>
@@ -80,6 +83,7 @@ export function HomeLateral({ config: c, banner, procurados, desaparecidos, reco
 // ═══ TELA DIVIDIDA — o lado que rola (a chamada fixa é da moldura) ══════════════════════════════════════════════════
 export function HomeDividida({ config: c, baralhos, procurados, noticias, recompensas, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const atalhos = [
     { href: "/acompanhar", rotulo: L("Acompanhar denúncia", "Track a report", "Seguir una denuncia"), icone: <FileSearch size={16} /> },
     mostra(c.menuProcurados) && { href: "/procurados", rotulo: L("Procurados", "Wanted", "Buscados"), icone: <ScanSearch size={16} /> },
@@ -128,13 +132,14 @@ export function HomeDividida({ config: c, baralhos, procurados, noticias, recomp
 // ═══ MOSAICO — blocos de tamanhos diferentes (bento) ═══════════════════════════════════════════════════════════════
 export function HomeMosaico({ config: c, banner, baralhos, procurados, desaparecidos, recompensas, noticias, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const p = procurados[0]; const d = desaparecidos[0]; const n = noticias[0];
   return (
     <div className="hm-mos">
       <div className="container hm-mos-grade">
-        <Link href={mostra(c.menuDenuncie) ? "/denuncie" : "/acompanhar"} className="hm-mos-b hm-mos-principal" style={{ ["--banner" as any]: `url('${banner}')` }}>
-          <span className="hm-mos-tag"><Lock size={13} /> {L("anônimo e seguro", "anonymous and safe", "anónimo y seguro")}</span>
-          <h1>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")}<br /><span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></h1>
+        <Link href={mostra(c.menuDenuncie) ? "/denuncie" : "/acompanhar"} className="hm-mos-b hm-mos-principal" style={{ ["--banner" as any]: banner }}>
+          <span className="hm-mos-tag"><Lock size={13} /> {H.chamada || L("anônimo e seguro", "anonymous and safe", "anónimo y seguro")}</span>
+          <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")}<br /><span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></>}</h1>
           <span className="hm-mos-seta">{L("Fazer denúncia", "Make a report", "Hacer una denuncia")} <ArrowRight size={20} /></span>
         </Link>
         <a href="tel:181" className="hm-mos-b hm-mos-181"><Phone size={26} /><strong>181</strong><span>{L("Ligação grátis, 24 horas", "Free call, 24 hours", "Llamada gratis, 24 horas")}</span></a>
@@ -176,6 +181,7 @@ export function HomeMosaico({ config: c, banner, baralhos, procurados, desaparec
 // ═══ JORNAL — manchete, colunas e coluna lateral (o cabeçalho de jornal é da moldura) ═══════════════════════════════
 export function HomeJornal({ config: c, procurados, desaparecidos, recompensas, noticias, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const [manchete, ...outras] = noticias;
   return (
     <div className="container hm-jor-corpo">

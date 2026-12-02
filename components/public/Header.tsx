@@ -15,6 +15,7 @@ import { subscribeBaralhosAtivos, subscribePaginasPublicadas } from "@/lib/data"
 import { nomeDoSite, useConfiguracao } from "./AoVivo";
 import { useIdioma } from "./Idioma";
 import { traduzir, type Idioma } from "@/lib/i18n";
+import { ordemDoMenu } from "@/lib/menuOrdem";
 import { BotaoTema } from "./Tema";
 import type { Baralho } from "@/types/baralho";
 import type { Configuracao, Pagina } from "@/types/conteudo";
@@ -72,14 +73,18 @@ export function montarMenu(c: Configuracao, baralhos: Baralho[], paginas: Pagina
     ...doMenu.filter((p) => !p.submenu).map((p) => ({ href: `/paginas/${p.slug}`, rotulo: p.titulo })),
     ...agrupadas,
   ];
+  // cada item do menu (o que está desligado vem vazio) — montados na ORDEM do /admin (lib/menuOrdem.ts)
+  const porId: Record<string, () => ItemMenu[]> = {
+    inicio: () => fixo(c, "menuInicio", "/", t("menu.inicio")),
+    procurados: () => fixo(c, "menuProcurados", "/procurados", t("menu.procurados")),
+    desaparecidos: () => fixo(c, "menuDesaparecidos", "/desaparecidos", t("menu.desaparecidos")),
+    baralhos: () => (mostra(c, "menuBaralhos") ? grupo(t("menu.baralhos"), baralhos.map((b) => ({ href: `/baralho/${b.slug}`, rotulo: b.nome }))) : []),
+    recompensas: () => fixo(c, "menuRecompensas", "/recompensas", t("menu.recompensas")),
+    noticias: () => fixo(c, "menuNoticias", "/noticias", t("menu.noticias")),
+    institucional: () => grupo(t("menu.institucional"), institucional),
+  };
   return [
-    ...fixo(c, "menuInicio", "/", t("menu.inicio")),
-    ...fixo(c, "menuProcurados", "/procurados", t("menu.procurados")),
-    ...fixo(c, "menuDesaparecidos", "/desaparecidos", t("menu.desaparecidos")),
-    ...(mostra(c, "menuBaralhos") ? grupo(t("menu.baralhos"), baralhos.map((b) => ({ href: `/baralho/${b.slug}`, rotulo: b.nome }))) : []),
-    ...fixo(c, "menuRecompensas", "/recompensas", t("menu.recompensas")),
-    ...fixo(c, "menuNoticias", "/noticias", t("menu.noticias")),
-    ...grupo(t("menu.institucional"), institucional),
+    ...ordemDoMenu(c.ordemMenu).flatMap((id) => porId[id]?.() ?? []),
     // RESTRITO (dono, 26/11/2026): o /admin do site e a CENTRAL DE DENÚNCIAS (portal181.com.br/central — página do site, login =
     // usuários do DD360; components/central)
     { tipo: "grupo", nome: t("menu.restrito"), itens: [{ href: "/admin", rotulo: "Admin" }, { href: "/central", rotulo: "Central" }] },

@@ -179,8 +179,32 @@ parte pública = chave no dicionário nas 3 línguas, nunca português solto. N�
 `components/public/ComLigacoes.tsx` faz o link. TIPOS DE CRIME: `nome_en/nome_es`, `classe_en/classe_es` na `natureza` do DD360
 (`node scripts/traduzir-naturezas.js <chave> dados/DD360 --aplicar`, traduções em `scripts/dados/naturezas-dd360-traducoes.json`); a
 denúncia continua gravando o nome e o "quando" em PORTUGUÊS (a Central lê). Conteúdo do banco (notícias, avisos, procurados) e as
-perguntas próprias de cada natureza (`label_en/label_es`, ainda vazias) ficam no idioma em que foram cadastrados.
+perguntas novas sem tradução ficam no idioma em que foram cadastradas.
 Traduzidos: moldura e página inicial dos 9 layouts (as 7 de components/home/LayoutsHome|LayoutsTela com `em(idioma)` — texto
 local em linha `L("pt", "en", "es")`), rodapé, barra, cabeçalhos das páginas, Como funciona, busca, formulário, confirmação,
 acompanhamento, captcha e o botão do chat. Baralhos e páginas avulsas são DINÂMICOS (HTML fixo sairia sempre em português).
-FALTA: os rótulos das listas (procurados, desaparecidos, recompensas, baralho) e o chatbot (bloco de idioma no Chatbot Builder).
+Listas (procurados, desaparecidos, recompensas, notícias, busca, baralho — naipes inclusive) também. As 567 PERGUNTAS próprias
+dos tipos de crime têm `label_en`/`label_es` em cada campo (`fields`) da natureza do DD360 — o mesmo
+`scripts/traduzir-naturezas.js` (seção "perguntas" do JSON; pergunta NOVA cadastrada no DD360 sai em português até entrar lá).
+FALTA: o chatbot (bloco de idioma no Chatbot Builder) e um "Traduzir com IA" na tela de Naturezas do DD360.
+
+## CONFIGURAÇÃO DO SITE EM ABAS + FUNDO E CABEÇALHO DAS PÁGINAS (dono, 02/12/2026)
+/admin → Configuração do site = ABAS (sem rolar a tela): Identidade e contato · Cores e tema · Página inicial · Páginas · Acessibilidade
+e segurança · Assistente do chat · Menu do site — um "Salvar" grava todas. FUNDO (campo tipo "fundo" do KIT do /admin —
+`packages/layout/src/sites/admin`: Campos.tsx `CampoFundo` com prévia, tipos.ts `Fundo`/`fundoCss`/`fundoEscuro`): padrão, imagem
+(+ crédito), cor sólida ou degradê (2 cores + direção). Página inicial: os TEXTOS do topo (chamada, título com *destaque* em vermelho, resumo — PT · EN · ES, `paginasFixas.inicio`, `textosHome` + `components/home/TituloDestaque.tsx`; valem nos 8 layouts com título, menos o Jornal, que abre com a manchete) e `fundoTopo` (vale nos 9 layouts via `--banner`; quem tinha só
+`imagemFundoUrl` continua com ela — `lib/paginasFixas.ts` fundoDaHome/bannerDaHome). Páginas: sub-aba por página fixa (procurados,
+desaparecidos, recompensas, notícias, baralhos, denúncia, acompanhar, como funciona, busca e o PADRÃO das páginas dinâmicas) com
+chamada/título/resumo em PT · EN · ES (em branco = dicionário) e o fundo do cabeçalho → `paginasFixas.<secao>`; o cabeçalho é
+`components/public/CabecalhoSecao.tsx` (ao vivo). Cor/degradê = SEM o véu da foto e letras pela claridade da cor (`fundo-liso
+letras-claras|escuras`). Página dinâmica: `chamada`, `resumo` e `fundo` no cadastro dela (vale antes do padrão). LOGO do /admin = o do
+SITE (`SITE_ADMIN.marcaAoVivo` = configuracoes/geral logoUrl/logoBrancoUrl); a Central já usa o `LogoTopo` do site.
+ORDEM DO MENU (dono, 02/12/2026): aba Menu do site → "Ordem no menu" (setas ↑ ↓) grava `ordemMenu` (ids de `lib/menuOrdem.ts`:
+inicio, procurados, desaparecidos, baralhos, recompensas, noticias, institucional); `Header.tsx#montarMenu` segue a ordem (topo e os
+layouts com menu próprio). Restrito e o botão Denunciar ficam sempre no fim.
+PRIMEIRA PÁGINA DO SITE (dono, 02/12/2026): aba Menu do site → "Primeira página do site" (página inicial do layout, uma página fixa
+ou uma dinâmica publicada) grava `paginaInicial` (caminho); `app/(public)/page.tsx` redireciona "/" para ela (`primeiraPagina` em
+lib/menuOrdem.ts aceita só caminhos do próprio site, nunca /admin ou /central). Com ?layout=, ?modelo= ou ?previa= não desvia (prévias). CAMPANHAS (dono, 02/12/2026 — são DUAS coisas diferentes): a "Página de abertura" é fixa (sem período); CAMPANHA é marcada
+na própria página dinâmica (Páginas → "Campanha" + `campanhaDe`/`campanhaAte`, ms, opcionais): enquanto houver uma no período, ELA
+abre o site (a que começou por último); acabou, volta sozinho à abertura (`campanhaAtiva` em lib/menuOrdem.ts). Página dinâmica
+despublicada não abre (vale o Início).

@@ -9,8 +9,11 @@ import {
 import type { Configuracao, Desaparecido, Noticia, Procurado, Recompensa } from "@/types/conteudo";
 import type { Baralho } from "@/types/baralho";
 import { em, type Idioma } from "@/lib/i18n";
+import { textosHome } from "@/lib/paginasFixas";
+import TituloDestaque from "@/components/home/TituloDestaque";
 
 export type DadosHome = {
+  /** o fundo do topo já em CSS (url(...) ou linear-gradient(...)) — lib/paginasFixas.ts bannerDaHome */
   config: Configuracao; banner: string; noticias: Noticia[]; baralhos: Baralho[];
   procurados: Procurado[]; desaparecidos: Desaparecido[]; recompensas: Recompensa[];
   /** idioma da página (lib/i18n.ts); sem ele, português */
@@ -28,6 +31,7 @@ function Foto({ src, alt }: { src?: string; alt: string }) {
 // ═══ INSTITUCIONAL — cara de governo ═══════════════════════════════════════════════════════════════════════════════
 export function HomeInstitucional({ config: c, banner, noticias, baralhos, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const servicos = [
     mostra(c.menuDenuncie) && { href: "/denuncie", icone: <Send size={26} />, titulo: L("Fazer denúncia", "Make a report", "Hacer una denuncia"), texto: L("Anônima e segura, em poucos minutos.", "Anonymous and safe, in a few minutes.", "Anónima y segura, en pocos minutos.") },
     { href: "/acompanhar", icone: <FileSearch size={26} />, titulo: L("Acompanhar denúncia", "Track a report", "Seguir una denuncia"), texto: L("Consulte com o protocolo e o código.", "Check it with your report number.", "Consulte con el número de protocolo.") },
@@ -42,12 +46,12 @@ export function HomeInstitucional({ config: c, banner, noticias, baralhos, idiom
     <div className="hm-inst">
       <div className="hm-inst-faixa"><div className="container"><Shield size={15} /> <b>{nomeOrgao(c)}</b> · {L("Canal oficial de denúncia anônima", "Official anonymous reporting channel", "Canal oficial de denuncia anónima")}<span className="hm-inst-faixa-dir"><Phone size={14} /> {L("Ligue", "Call", "Llame al")} <b>181</b> — {L("gratuito, 24 horas", "free, 24 hours", "gratis, 24 horas")}</span></div></div>
 
-      <section className="hm-inst-topo" style={{ ["--banner" as any]: `url('${banner}')` }}>
+      <section className="hm-inst-topo" style={{ ["--banner" as any]: banner }}>
         <div className="container hm-inst-topo-in">
           <div>
-            <div className="eyebrow">{L("Segurança pública · Participação do cidadão", "Public security · Citizen participation", "Seguridad pública · Participación ciudadana")}</div>
-            <h1>Disque Denúncia 181</h1>
-            <p>{L("O Disque Denúncia é o canal oficial para o cidadão informar, de forma anônima, crimes e situações de risco. A informação é analisada pela central e encaminhada aos órgãos responsáveis.", "Crime Stoppers 181 is the official channel for citizens to report crimes and risky situations anonymously. The information is analyzed by the center and forwarded to the responsible agencies.", "El Disque Denuncia es el canal oficial para que el ciudadano informe, de forma anónima, delitos y situaciones de riesgo. La información es analizada por la central y remitida a los órganos responsables.")} <b>{L("Você não precisa se identificar.", "You don't need to identify yourself.", "No necesita identificarse.")}</b></p>
+            <div className="eyebrow">{H.chamada || L("Segurança pública · Participação do cidadão", "Public security · Citizen participation", "Seguridad pública · Participación ciudadana")}</div>
+            <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>Disque Denúncia 181</>}</h1>
+            <p>{H.resumo || L("O Disque Denúncia é o canal oficial para o cidadão informar, de forma anônima, crimes e situações de risco. A informação é analisada pela central e encaminhada aos órgãos responsáveis.", "Crime Stoppers 181 is the official channel for citizens to report crimes and risky situations anonymously. The information is analyzed by the center and forwarded to the responsible agencies.", "El Disque Denuncia es el canal oficial para que el ciudadano informe, de forma anónima, delitos y situaciones de riesgo. La información es analizada por la central y remitida a los órganos responsables.")} <b>{L("Você não precisa se identificar.", "You don't need to identify yourself.", "No necesita identificarse.")}</b></p>
             <div className="hm-inst-acoes">
               {mostra(c.menuDenuncie) && <Link href="/denuncie" className="btn btn-red"><Send size={18} /> {L("Fazer denúncia", "Make a report", "Hacer una denuncia")}</Link>}
               <Link href="/acompanhar" className="btn btn-outline"><Search size={18} /> {L("Acompanhar protocolo", "Track your report", "Seguir el protocolo")}</Link>
@@ -119,14 +123,15 @@ export function HomeInstitucional({ config: c, banner, noticias, baralhos, idiom
 // ═══ IMPACTO — banner de tela cheia, números e procurados em destaque ═══════════════════════════════════════════════
 export function HomeImpacto({ config: c, banner, procurados, desaparecidos, recompensas, noticias, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const comRecompensa = procurados.filter((p) => p.recompensa);
   return (
     <div className="hm-imp">
-      <section className="hm-imp-topo" style={{ ["--banner" as any]: `url('${banner}')` }}>
+      <section className="hm-imp-topo" style={{ ["--banner" as any]: banner }}>
         <div className="container hm-imp-topo-in">
-          <div className="eyebrow">{L("Canal seguro e sigiloso", "Safe and confidential channel", "Canal seguro y confidencial")}</div>
-          <h1>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")}<br /><span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></h1>
-          <p>{L("Sua informação pode salvar vidas. Anônimo, seguro e gratuito — 24 horas.", "Your information can save lives. Anonymous, safe and free — 24 hours.", "Su información puede salvar vidas. Anónimo, seguro y gratuito — 24 horas.")}</p>
+          <div className="eyebrow">{H.chamada || L("Canal seguro e sigiloso", "Safe and confidential channel", "Canal seguro y confidencial")}</div>
+          <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")}<br /><span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></>}</h1>
+          <p>{H.resumo || L("Sua informação pode salvar vidas. Anônimo, seguro e gratuito — 24 horas.", "Your information can save lives. Anonymous, safe and free — 24 hours.", "Su información puede salvar vidas. Anónimo, seguro y gratuito — 24 horas.")}</p>
           <div className="hm-imp-acoes">
             {mostra(c.menuDenuncie) && <Link href="/denuncie" className="btn btn-red btn-grande"><Send size={24} /><span><b>{L("Denunciar agora", "Report now", "Denunciar ahora")}</b><small>{L("anônimo e seguro", "anonymous and safe", "anónimo y seguro")}</small></span></Link>}
             <a href="tel:181" className="btn btn-outline btn-grande"><Phone size={24} /><span><b>{L("Ligue 181", "Call 181", "Llame al 181")}</b><small>{L("grátis, 24 horas", "free, 24 hours", "gratis, 24 horas")}</small></span></a>
@@ -202,6 +207,7 @@ export function HomeImpacto({ config: c, banner, procurados, desaparecidos, reco
 // ═══ COMPACTO — direto, pensado para o celular ═══════════════════════════════════════════════════════════════════
 export function HomeCompacto({ config: c, noticias, baralhos, idioma }: DadosHome) {
   const L = em(idioma);
+  const H = textosHome(c, idioma); // textos do topo escritos no /admin (Configuração → Página inicial)
   const atalhos = [
     mostra(c.menuProcurados) && { href: "/procurados", icone: <ScanSearch size={22} />, titulo: L("Procurados", "Wanted", "Buscados") },
     mostra(c.menuDesaparecidos) && { href: "/desaparecidos", icone: <UserSearch size={22} />, titulo: L("Desaparecidos", "Missing persons", "Desaparecidos") },
@@ -214,9 +220,9 @@ export function HomeCompacto({ config: c, noticias, baralhos, idioma }: DadosHom
     <div className="hm-cmp">
       <div className="hm-cmp-col">
         <section className="hm-cmp-topo">
-          <div className="hm-cmp-selo"><Lock size={14} /> {L("Anônimo · Seguro · 24 horas", "Anonymous · Safe · 24 hours", "Anónimo · Seguro · 24 horas")}</div>
-          <h1>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")} <span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></h1>
-          <p>{L("Você não precisa se identificar.", "You don't need to identify yourself.", "No necesita identificarse.")}</p>
+          <div className="hm-cmp-selo"><Lock size={14} /> {H.chamada || L("Anônimo · Seguro · 24 horas", "Anonymous · Safe · 24 hours", "Anónimo · Seguro · 24 horas")}</div>
+          <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{L("Viu? Sabe?", "Saw it? Know something?", "¿Lo vio? ¿Lo sabe?")} <span className="vermelho">{L("Denuncie.", "Report it.", "Denúncielo.")}</span></>}</h1>
+          <p>{H.resumo || L("Você não precisa se identificar.", "You don't need to identify yourself.", "No necesita identificarse.")}</p>
         </section>
         <div className="hm-cmp-botoes">
           {mostra(c.menuDenuncie) && <Link href="/denuncie" className="hm-cmp-botao vermelho"><Send size={24} /><span><b>{L("Fazer denúncia", "Make a report", "Hacer una denuncia")}</b><small>{L("pelo site, em poucos minutos", "online, in a few minutes", "por el sitio, en pocos minutos")}</small></span><ChevronRight size={20} /></Link>}

@@ -22,8 +22,14 @@ type Marca = { nome: string; logo: string; logoBranco: string };
 function useMarca(): Marca {
   const [m, setM] = useState<Marca>({ nome: SITE_ADMIN.nome, logo: SITE_ADMIN.logo, logoBranco: SITE_ADMIN.logoBranco });
   useEffect(() => {
-    if (!SITE_ADMIN.marcaAoVivo) return;
+    const mv = SITE_ADMIN.marcaAoVivo;
+    if (!mv) return;
     try {
+      // o documento do PRÓPRIO site (ex.: configuracoes/geral do Portal 181): o logo que o site usa é o do /admin
+      if (typeof mv === "object") return ouvir(mv.colecao, (docs) => {
+        const c = docs.find((d) => d.id === mv.id);
+        if (c) setM({ nome: (mv.nome && c[mv.nome]) || SITE_ADMIN.nome, logo: c[mv.logo] || SITE_ADMIN.logo, logoBranco: c[mv.logoBranco] || c[mv.logo] || SITE_ADMIN.logoBranco });
+      });
       return ouvir("configuracoes_site", (docs) => {
         const c = docs.find((d) => d.status === "ativo") ?? docs[0];
         if (c) setM({ nome: c.nome_site || SITE_ADMIN.nome, logo: c.logo || SITE_ADMIN.logo, logoBranco: c.logo_rodape || c.logo || SITE_ADMIN.logoBranco });

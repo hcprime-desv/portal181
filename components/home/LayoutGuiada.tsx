@@ -12,6 +12,8 @@ import { gruposDeNaturezas, type NaturezaSite } from "@/lib/data";
 import { assistente, linkNatureza } from "@/lib/acolhimento";
 import type { DadosHome } from "./LayoutsHome";
 import ComLigacoes from "@/components/public/ComLigacoes";
+import { textosHome } from "@/lib/paginasFixas";
+import TituloDestaque from "@/components/home/TituloDestaque";
 import { nomeNoIdioma, traduzir, type ChaveTexto, type Idioma } from "@/lib/i18n";
 
 const mostra = (v: boolean | undefined) => v !== false;
@@ -35,15 +37,17 @@ function iconeDoGrupo(classe: string) {
 
 export function HomeGuiada({ config: c, banner, baralhos, naturezas, idioma = "pt" }: DadosHome & { naturezas: NaturezaSite[]; idioma?: Idioma }) {
   const t = (k: ChaveTexto, v?: Record<string, string | number>) => traduzir(idioma, k, v);
+  const H = textosHome(c, idioma);
   const a = assistente(c);
   const grupos = gruposDeNaturezas(naturezas).filter((g) => g.classe !== "Outros crimes");
   return (
     <div className="gd">
-      <section className="gd-topo" style={{ ["--banner" as any]: `url('${banner}')` }}>
+      <section className="gd-topo" style={{ ["--banner" as any]: banner }}>
         <div className="container gd-topo-in">
           <div className="gd-topo-txt">
-            <h1>{t("gd.titulo1")} <span className="vermelho">{t("gd.titulo2")}</span></h1>
-            <p>{t("gd.texto")}</p>
+            {H.chamada && <div className="eyebrow">{H.chamada}</div>}
+            <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{t("gd.titulo1")} <span className="vermelho">{t("gd.titulo2")}</span></>}</h1>
+            <p>{H.resumo || t("gd.texto")}</p>
             <BuscaCrime naturezas={naturezas} />
             <BotaoAssistente nome={a.nome} imagem={a.acenando} />
             <div className="gd-links">

@@ -17,6 +17,8 @@ export const SITE_ADMIN: SiteAdmin = {
   nome: "Portal 181",
   logo: "/images/logo-portal181.png",
   logoBranco: "/images/logo-portal181-branco.png",
+  // o logo do /admin = o do SITE (Configuração do site → Identidade: logo e logo para fundo escuro), ao vivo
+  marcaAoVivo: { colecao: "configuracoes", id: "geral", logo: "logoUrl", logoBranco: "logoBrancoUrl" },
   chaveSessao: "admin-portal181",
   modulo: "portal181",
   permissoes: ROTULOS_PERMISSAO,

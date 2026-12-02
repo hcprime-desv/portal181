@@ -1,3 +1,5 @@
+import type { Fundo } from "@/lib/admin/tipos";
+import type { PaginaFixa } from "@/lib/paginasFixas";
 export interface Procurado {
   id: string;
   nome: string;
@@ -73,6 +75,14 @@ export interface Pagina {
   // viram um único dropdown no cabeçalho (ver Header.tsx), em vez de links
   // soltos. Vazio/ausente = link direto no menu, comportamento de sempre.
   submenu?: string;
+  /** Cabeçalho da página (02/12/2026): texto pequeno acima do título, resumo abaixo e o FUNDO (padrão das páginas, imagem, cor, degradê) */
+  chamada?: string;
+  resumo?: string;
+  fundo?: Fundo;
+  /** CAMPANHA (02/12/2026, ex.: Carnaval): no período, esta página ABRE o site no lugar da página de abertura (ms; vazio = sem limite) */
+  campanha?: boolean;
+  campanhaDe?: number | null;
+  campanhaAte?: number | null;
 }
 
 // Popup/banner do site, cadastrado no /admin (dados/{tenant}/avisos).
@@ -122,6 +132,14 @@ export interface Configuracao {
   imagemFundoUrl?: string;
   /** Autor/licença da foto de fundo (fotos de licença livre exigem o crédito). */
   imagemFundoCredito?: string;
+  /** FUNDO do topo da página inicial (imagem, cor sólida ou degradê — 02/12/2026); sem ele vale imagemFundoUrl/banner padrão */
+  fundoTopo?: Fundo;
+  /** Cabeçalho de cada PÁGINA FIXA (procurados, notícias...): textos nas 3 línguas e fundo — lib/paginasFixas.ts */
+  paginasFixas?: Record<string, PaginaFixa>;
+  /** ORDEM do menu do site (ids de lib/menuOrdem.ts) — /admin → Configuração → Menu do site */
+  ordemMenu?: string[];
+  /** PRIMEIRA PÁGINA do site ("/procurados", "/paginas/<slug>"...; vazio = a página inicial do layout) — lib/menuOrdem.ts */
+  paginaInicial?: string;
   corDestaque?: string;
   endereco?: string;
   tema?: TemaSite;

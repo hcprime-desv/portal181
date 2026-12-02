@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { ChevronRight, Clock, Eye, Lock, Phone, Search, Send, Shield, CheckCircle2 } from "lucide-react";
-import { listarNoticias, listarBaralhosAtivos, listarConfiguracao, listarProcurados, listarDesaparecidos, listarRecompensas, listarNaturezasSite } from "@/lib/data";
+import { listarNoticias, listarBaralhosAtivos, listarConfiguracao, listarProcurados, listarDesaparecidos, listarRecompensas, listarNaturezasSite, listarPaginasPublicadas } from "@/lib/data";
 import HomeDestaques from "@/components/public/HomeDestaques";
 import { HomeCompacto, HomeImpacto, HomeInstitucional } from "@/components/home/LayoutsHome";
 import { HomeDividida, HomeJornal, HomeLateral, HomeMosaico } from "@/components/home/LayoutsTela";
 import { HomeGuiada } from "@/components/home/LayoutGuiada";
 import { layoutDe } from "@/lib/layoutsHome";
 import { tradutor } from "@/lib/i18nServidor";
+import { redirect } from "next/navigation";
+import { campanhaAtiva, primeiraPagina } from "@/lib/menuOrdem";
+import { bannerDaHome } from "@/lib/paginasFixas";
+import { textosHome } from "@/lib/paginasFixas";
+import TituloDestaque from "@/components/home/TituloDestaque";
 
 export const revalidate = 300;
 
-// Banner padrão do Portal 181 — vale enquanto a Configuração do site (/admin)
-// não tiver "Imagem de fundo (topo do site)".
-const BANNER_PADRAO = "/images/hero-bg.jpg";
 
 // Botão grande em duas linhas (como o do site padrão).
 function BotaoGrande({ href, linha1, linha2, icone, classe }: { href: string; linha1: string; linha2: string; icone: React.ReactNode; classe: string }) {
@@ -31,9 +33,24 @@ const PASSOS = [
 ] as const;
 
 // LAYOUT da página inicial (lib/layoutsHome.ts): o do /admin → Modelos e fontes (sem build) ou ?layout= (pré-visualização).
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ layout?: string; modelo?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ layout?: string; modelo?: string; previa?: string }> }) {
   const [noticias, baralhos, configuracao, sp, t] = await Promise.all([listarNoticias(), listarBaralhosAtivos(), listarConfiguracao(), searchParams, tradutor()]);
-  const banner = configuracao.imagemFundoUrl || BANNER_PADRAO;
+  // PRIMEIRA PÁGINA DO SITE (dono, 02/12/2026 — Configuração → Menu do site): quem abre o endereço do site vai direto para ela.
+  // A prévia dos layouts (?layout=, ?modelo=, ?previa=) continua mostrando a página inicial do layout.
+  // CAMPANHA (ex.: Carnaval — Páginas → "Campanha" com o período) ativa agora abre o site; acabou, volta sozinho à página de
+  // ABERTURA (Configuração → Menu do site). Página dinâmica despublicada não abre: vale o Início.
+  if (!sp?.layout && !sp?.modelo && !sp?.previa) {
+    const publicadas = await listarPaginasPublicadas();
+    const campanha = campanhaAtiva(publicadas);
+    const destino = campanha ? `/paginas/${campanha.slug}` : primeiraPagina(configuracao.paginaInicial);
+    const slug = destino?.match(/^\/paginas\/([^/]+)$/)?.[1];
+    if (destino && (!slug || publicadas.some((p) => p.slug === slug))) redirect(destino);
+  }
+  // FUNDO DO TOPO (Configuração do site → Página inicial): imagem, cor sólida ou degradê — vale em todos os layouts (`--banner`)
+  const topo = bannerDaHome(configuracao);
+  const banner = topo.css;
+  // textos do topo escritos no /admin (Configuração → Página inicial) — em branco = os padrões abaixo
+  const H = textosHome(configuracao, t.idioma);
   const modelo = layoutDe(sp?.layout || sp?.modelo || configuracao.layoutHome);
   if (modelo !== "classico") {
     const [procurados, desaparecidos, recompensas] = modelo !== "institucional" && modelo !== "compacto" && modelo !== "guiada"
@@ -53,12 +70,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <section className="hero" id="inicio">
-        <div className="hero-bg" style={{ ["--banner" as any]: `url('${banner}')`, ["--banner-mobile" as any]: `url('${banner}')` }} />
+        <div className="hero-bg" style={{ ["--banner" as any]: banner, ["--banner-mobile" as any]: banner }} />
         <div className="container hero-inner">
           <div className="hero-copy">
-            <div className="eyebrow">{t("home.selo")}</div>
-            <h1>{t("home.viuSabe")}<span className="vermelho">{t("home.denuncie")}</span></h1>
-            <p>{t("home.texto")}</p>
+            <div className="eyebrow">{H.chamada || t("home.selo")}</div>
+            <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{t("home.viuSabe")}<span className="vermelho">{t("home.denuncie")}</span></>}</h1>
+            <p>{H.resumo || t("home.texto")}</p>
             <div className="hero-actions">
               {denunciar && <BotaoGrande href="/denuncie" linha1={t("home.fazer")} linha2={t("home.fazerSub")} classe="btn-red" icone={<Send size={28} aria-hidden />} />}
               <BotaoGrande href="/acompanhar" linha1={t("home.acompanhar")} linha2={t("home.acompanharSub")} classe="btn-outline-green" icone={<Search size={28} aria-hidden />} />
@@ -75,7 +92,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="numero"><span className="numero-ic"><CheckCircle2 size={22} /></span><div><strong>{t("home.efetivo")}</strong><span>{t("home.efetivoTxt")}</span></div></div>
           </div>
         </div>
-        {configuracao.imagemFundoUrl && configuracao.imagemFundoCredito ? <small className="hero-credito">{configuracao.imagemFundoCredito}</small> : null}
+        {topo.credito ? <small className="hero-credito">{topo.credito}</small> : null}
       </section>
 
       <HomeDestaques noticiasIniciais={noticias.slice(0, 3)} baralhosIniciais={baralhos} />

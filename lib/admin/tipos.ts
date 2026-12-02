@@ -15,7 +15,8 @@ export type Campo = {
     | "linhas"     // uma por linha → array
     | "data"       // dd/mm/aaaa (texto)
     | "dataiso"    // AAAA-MM-DD (texto, calendário)
-    | "datahora";  // milissegundos (número)
+    | "datahora"   // milissegundos (número)
+    | "fundo";     // FUNDO de topo/cabeçalho: padrão, imagem, cor sólida ou degradê (objeto Fundo, abaixo)
   obrigatorio?: boolean;
   dica?: string;
   placeholder?: string;
@@ -25,6 +26,40 @@ export type Campo = {
   fonte?: { colecao: string; rotulo: string; filtro?: (d: any) => boolean };
   padrao?: any;
 };
+
+// ── FUNDO de topo/cabeçalho (dono, 02/12/2026: "imagem, cor sólida ou degradê" — topo da página inicial, páginas fixas e
+// dinâmicas). TS puro: as páginas públicas também usam (fundoCss) para montar o `background` sem saber de onde veio.
+export type Fundo = {
+  tipo?: "padrao" | "imagem" | "cor" | "degrade";
+  imagem?: string;
+  /** autor/licença da foto (aparece pequeno no canto) */
+  credito?: string;
+  cor?: string;
+  /** 2ª cor do degradê */
+  cor2?: string;
+  /** direção do degradê em graus (90 = da esquerda para a direita, 180 = de cima para baixo, 135 = diagonal) */
+  angulo?: number;
+};
+const HEX_FUNDO = /^#[0-9A-Fa-f]{6}$/;
+/** O fundo como IMAGEM CSS (url(...) ou linear-gradient(...)) — vai em `background-image`/`var(--banner)`; `padrao` = o do site. */
+export function fundoCss(f: Fundo | null | undefined, padraoUrl?: string | null): string | null {
+  const t = f?.tipo ?? "padrao";
+  if (t === "imagem" && f?.imagem) return `url('${f.imagem.replace(/'/g, "%27")}')`;
+  if (t === "cor" && HEX_FUNDO.test(f?.cor || "")) return `linear-gradient(${f!.cor}, ${f!.cor})`;
+  if (t === "degrade" && HEX_FUNDO.test(f?.cor || "") && HEX_FUNDO.test(f?.cor2 || "")) return `linear-gradient(${Number(f!.angulo ?? 135)}deg, ${f!.cor}, ${f!.cor2})`;
+  return padraoUrl ? `url('${padraoUrl}')` : null;
+}
+/** Fundo LISO (cor ou degradê) escuro? — decide a cor das letras por cima (claro em fundo escuro). */
+export function fundoEscuro(f: Fundo | null | undefined): boolean {
+  const lum = (h?: string) => {
+    if (!h || !HEX_FUNDO.test(h)) return 1;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const l = f?.tipo === "degrade" ? (lum(f.cor) + lum(f.cor2)) / 2 : lum(f?.cor);
+  return l < 0.4;
+}
+export const fundoLiso = (f: Fundo | null | undefined) => (f?.tipo === "cor" || f?.tipo === "degrade") && !!fundoCss(f);
 
 export type Coluna = { campo: string; rotulo: string; tipo?: "check" | "imagem" | "selo" | "ref" | "lista" | "opcao" | "datahora" };
 
@@ -68,8 +103,9 @@ export type SiteAdmin = {
   cadastros: Cadastro[];
   /** tela de LOGIN (modelo das aplicações web): frase (*destaque*, "\n" quebra) e até 4 destaques (ícone = emoji) */
   login?: { frase?: string; destaques?: { icone: string; cor: string; titulo: string; texto: string }[] };
-  /** logo e nome lidos AO VIVO da Configuração do site (configuracoes_site: logo, logo_rodape, nome_site) — sites gerados */
-  marcaAoVivo?: boolean;
+  /** logo e nome lidos AO VIVO da Configuração do site: `true` = configuracoes_site (logo, logo_rodape, nome_site — sites
+   *  gerados) ou o documento e os campos do próprio site (ex.: Portal 181 = configuracoes/geral, logoUrl, logoBrancoUrl, nomeOrgao) */
+  marcaAoVivo?: boolean | { colecao: string; id: string; logo: string; logoBranco: string; nome?: string };
   /** quadro extra no topo do Painel (ex.: "Carregar o conteúdo modelo" nos sites gerados pelo Builder360) */
   PainelExtra?: React.ComponentType;
   /** coleção ANTIGA de usuários do /admin (sites gerados antes do kit: "usuarios_admin", senha "pbkdf2$it$sal$hash"):

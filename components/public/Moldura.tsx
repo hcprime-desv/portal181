@@ -17,6 +17,9 @@ import { BotaoTema } from "./Tema";
 import { useConfiguracao } from "./AoVivo";
 import { useIdioma } from "./Idioma";
 import { IDIOMAS } from "@/lib/i18n";
+import { bannerDaHome } from "@/lib/paginasFixas";
+import { textosHome } from "@/lib/paginasFixas";
+import TituloDestaque from "@/components/home/TituloDestaque";
 import { LAYOUTS_HOME, layoutDe, type IdLayout } from "@/lib/layoutsHome";
 import type { Baralho } from "@/types/baralho";
 import type { Pagina } from "@/types/conteudo";
@@ -78,6 +81,7 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
   const { layout, previa } = useLayoutSite();
   const { itens } = useMenu(baralhosIniciais, paginasIniciais);
   const { t, idioma } = useIdioma();
+  const H = textosHome(c, idioma); // textos do topo (Configuração → Página inicial)
   const denunciar = c.menuDenuncie !== false;
   const aviso = previa ? <AvisoPrevia layout={layout} /> : null;
   // na prévia, "Início" volta para a página inicial DO LAYOUT em prévia
@@ -128,18 +132,18 @@ export default function Moldura({ baralhosIniciais, paginasIniciais, children }:
     const lista = planos(itens);
     return (
       <div className={`ml-div${rota === "/" ? " ml-div-inicio" : ""}`}>
-        <aside className="ml-div-painel" style={{ ["--banner" as any]: `url('${c.imagemFundoUrl || "/images/hero-bg.jpg"}')` }}>
+        <aside className="ml-div-painel" style={{ ["--banner" as any]: bannerDaHome(c).css }}>
           <Link href={h("/")} className="hm-div-logo"><LogoMarca branco /></Link>
           <div className="hm-div-chamada">
-            <span className="eyebrow">{t("home.selo")}</span>
-            <h1>{t("home.viuSabe")}<br /><span className="vermelho">{t("home.denuncie")}</span></h1>
-            <p>{t("ml.semRastro")}</p>
+            <span className="eyebrow">{H.chamada || t("home.selo")}</span>
+            <h1>{H.titulo ? <TituloDestaque texto={H.titulo} /> : <>{t("home.viuSabe")}<br /><span className="vermelho">{t("home.denuncie")}</span></>}</h1>
+            <p>{H.resumo || t("ml.semRastro")}</p>
             <div className="hm-div-acoes">
               {denunciar && <Link href="/denuncie" className="btn btn-red btn-grande"><Send size={22} /><span><b>{t("menu.fazerDenuncia")}</b><small>{t("home.fazerSub")}</small></span></Link>}
               <a href="tel:181" className="btn hm-btn-vidro btn-grande"><Phone size={22} /><span><b>{t("ml.ligue181")}</b><small>{t("ml.gratis24")}</small></span></a>
             </div>
           </div>
-          {c.imagemFundoUrl && c.imagemFundoCredito ? <small className="hm-div-credito">{c.imagemFundoCredito}</small> : <span />}
+          {bannerDaHome(c).credito ? <small className="hm-div-credito">{bannerDaHome(c).credito}</small> : <span />}
         </aside>
         <div className="ml-div-corpo">
           <div className="ml-div-topo">

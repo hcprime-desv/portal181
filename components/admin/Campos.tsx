@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import Markdown from "@/components/public/Markdown";
 import { ouvir, subirArquivo } from "@/lib/admin/banco";
-import type { Campo, Opcao } from "@/lib/admin/tipos";
+import { fundoCss, fundoEscuro, type Campo, type Fundo, type Opcao } from "@/lib/admin/tipos";
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const DATA = /^\d{2}\/\d{2}\/\d{4}$/;
@@ -35,6 +35,7 @@ export function valoresIniciais(campos: Campo[], registro: Record<string, any> |
     else if (c.tipo === "datahora") v[c.nome] = msParaLocal(atual);
     else if (c.tipo === "permissoes") v[c.nome] = Array.isArray(atual) ? atual : [];
     else if (c.tipo === "check") v[c.nome] = atual ?? c.padrao ?? false;
+    else if (c.tipo === "fundo") v[c.nome] = atual && typeof atual === "object" ? { ...atual } : { tipo: "padrao" };
     else v[c.nome] = atual ?? c.padrao ?? "";
   });
   return v;
@@ -57,6 +58,16 @@ export function validar(campos: Campo[], v: Record<string, any>): Record<string,
     if (c.tipo === "linhas") x = String(x || "").split("\n").map((s) => s.trim()).filter(Boolean);
     if (c.tipo === "datahora") x = vazio ? null : new Date(x).getTime();
     if (c.tipo === "check") x = !!x;
+    if (c.tipo === "fundo") {
+      const f: Fundo = x && typeof x === "object" ? x : { tipo: "padrao" };
+      if ((f.tipo === "cor" || f.tipo === "degrade") && !HEX.test(f.cor || "")) return `"${c.rotulo}": escolha a cor (#RRGGBB).`;
+      if (f.tipo === "degrade" && !HEX.test(f.cor2 || "")) return `"${c.rotulo}": escolha a 2ª cor do degradê (#RRGGBB).`;
+      // grava só o que vale para o tipo escolhido
+      x = f.tipo === "imagem" && f.imagem ? { tipo: "imagem", imagem: f.imagem, credito: (f.credito || "").trim() }
+        : f.tipo === "cor" ? { tipo: "cor", cor: f.cor }
+        : f.tipo === "degrade" ? { tipo: "degrade", cor: f.cor, cor2: f.cor2, angulo: Number(f.angulo ?? 135) }
+        : { tipo: "padrao" };
+    }
     saida[c.nome] = x;
   }
   return saida;
@@ -119,6 +130,65 @@ function CampoMarkdown({ valor, mudar, id }: { valor: string; mudar: (v: string)
   );
 }
 
+// FUNDO (dono, 02/12/2026): padrão do site, imagem (com crédito), cor sólida ou degradê — com a PRÉVIA ao lado.
+const DIRECOES = [
+  { graus: 90, rotulo: "→ Esquerda para a direita" }, { graus: 180, rotulo: "↓ De cima para baixo" },
+  { graus: 135, rotulo: "↘ Diagonal" }, { graus: 45, rotulo: "↗ Diagonal (de baixo)" },
+];
+export function CampoFundo({ rotulo, valor, mudar, padraoUrl, dica }: { rotulo: string; valor: Fundo; mudar: (f: Fundo) => void; padraoUrl?: string | null; dica?: string }) {
+  const f: Fundo = valor && typeof valor === "object" ? valor : { tipo: "padrao" };
+  // 3 opções (dono, 02/12/2026): Imagem · Cor sólida · Degradê — "padrão" = Imagem sem foto (vale a imagem padrão do site)
+  const t = f.tipo === "cor" || f.tipo === "degrade" ? f.tipo : "imagem";
+  const set = (x: Partial<Fundo>) => mudar({ ...f, ...x });
+  const cor = (k: "cor" | "cor2", padrao: string) => (
+    <div className="adm-cor">
+      <input type="color" value={HEX.test(f[k] || "") ? f[k]! : padrao} onChange={(e) => set({ [k]: e.target.value })} aria-label={k === "cor" ? "Cor" : "Segunda cor"} />
+      <input type="text" value={f[k] || ""} placeholder={padrao} onChange={(e) => set({ [k]: e.target.value })} />
+    </div>
+  );
+  const css = fundoCss(f, padraoUrl);
+  const liso = t === "cor" || t === "degrade";
+  return (
+    <div className="campo largo adm-campo-fundo">
+      <label>{rotulo}</label>
+      <div className="adm-fundo-tipos" role="radiogroup" aria-label={rotulo}>
+        {([["imagem", "Imagem"], ["cor", "Cor sólida"], ["degrade", "Degradê"]] as const).map(([id, r]) => (
+          <button key={id} type="button" role="radio" aria-checked={t === id} className={t === id ? "ativo" : ""}
+            onClick={() => set({ tipo: id === "imagem" ? (f.imagem ? "imagem" : "padrao") : id, ...(id === "cor" && !f.cor ? { cor: "#0b2a5b" } : {}), ...(id === "degrade" ? { cor: f.cor || "#0b2a5b", cor2: f.cor2 || "#075fd7", angulo: f.angulo ?? 135 } : {}) })}>{r}</button>
+        ))}
+      </div>
+      <div className="adm-fundo-corpo">
+        <div className="adm-fundo-campos">
+          {t === "imagem" && (
+            <>
+              <CampoImagem valor={f.imagem || ""} mudar={(v) => set({ imagem: v, tipo: v ? "imagem" : "padrao" })} />
+              <small>Sem imagem, vale a imagem padrão do site.</small>
+              <label style={{ marginTop: 10 }}>Crédito da imagem de fundo</label>
+              <input type="text" value={f.credito || ""} placeholder="Foto: Fulano, CC BY-SA 4.0" onChange={(e) => set({ credito: e.target.value })} />
+              <small>Autor e licença da foto (ex.: Foto: Fulano, CC BY-SA 4.0). Aparece pequeno no canto.</small>
+            </>
+          )}
+          {t === "cor" && (<><label>Cor</label>{cor("cor", "#0b2a5b")}</>)}
+          {t === "degrade" && (
+            <>
+              <label>Cor inicial</label>{cor("cor", "#0b2a5b")}
+              <label style={{ marginTop: 10 }}>Cor final</label>{cor("cor2", "#075fd7")}
+              <label style={{ marginTop: 10 }}>Direção</label>
+              <select value={String(f.angulo ?? 135)} onChange={(e) => set({ angulo: Number(e.target.value) })}>
+                {DIRECOES.map((d) => <option key={d.graus} value={d.graus}>{d.rotulo}</option>)}
+              </select>
+            </>
+          )}
+          {dica && <small>{dica}</small>}
+        </div>
+        <div className={`adm-fundo-previa${liso && fundoEscuro(f) ? " escuro" : ""}${t === "imagem" ? " foto" : ""}`} style={css ? { backgroundImage: css } : undefined}>
+          <b>Título da página</b><span>Prévia do fundo{liso ? (fundoEscuro(f) ? " · letras claras" : " · letras escuras") : ""}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CampoForm({ campo: c, valor, mudar }: { campo: Campo; valor: any; mudar: (v: any) => void }) {
   const opcoes = useOpcoes(c);
   const id = `campo-${c.nome}`;
@@ -131,6 +201,7 @@ export function CampoForm({ campo: c, valor, mudar }: { campo: Campo; valor: any
       </label>
     );
   }
+  if (c.tipo === "fundo") return <CampoFundo rotulo={c.rotulo} valor={valor} mudar={mudar} dica={c.dica} padraoUrl={c.placeholder} />;
   if (c.tipo === "permissoes") {
     const marcadas: string[] = Array.isArray(valor) ? valor : [];
     const alternar = (v: string) => mudar(marcadas.includes(v) ? marcadas.filter((x) => x !== v) : [...marcadas, v]);
