@@ -47,7 +47,7 @@ export default function ChatWidget({
   // ASSISTENTE (dono, 02/12/2026 — proposta de modernização): o chat ganha o nome e a imagem do personagem da Configuração
   // (lib/acolhimento.ts) e abre pelos botões "Converse com o assistente" das páginas (evento EVENTO_ABRIR_ASSISTENTE).
   const c = useConfiguracao();
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
   const a = assistente(c);
   useEffect(() => {
     const abrir = () => setAberto(true);
@@ -64,7 +64,7 @@ export default function ChatWidget({
         <div className={styles.celular}>
           {/* Mesmo MOTOR do WhatsApp (chatbot, blocos, fila e atendente), no desenho do celular e com a cor do site */}
           <div className={styles.sair}><SairRapido /></div>
-          <ChatMotor motor={motorChat} boasVindas={mensagemBoasVindas} corSite="var(--blue, #075fd7)"
+          <ChatMotor motor={motorChat} boasVindas={idioma === "pt" ? mensagemBoasVindas : undefined /* em inglês/espanhol vale a saudação traduzida do chat */} corSite="var(--blue, #075fd7)"
             celular={{ nome, avatar: avatarUrl || a.acenando, aoFechar: () => setAberto(false), altura: 620 }} />
         </div>
       )}
